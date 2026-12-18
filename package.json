@@ -1,0 +1,19 @@
+{
+  "name": "farmora-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FARMORA – From Farm to Home agricultural marketplace monorepo",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build:packages": "npm run build --workspaces",
+    "typecheck:packages": "npm run typecheck --workspaces",
+    "dev:api": "npm --prefix apps/api run start:dev",
+    "dev:admin": "npm --prefix apps/admin run dev",
+    "dev:mobile": "npm --prefix apps/mobile run start",
+    "build:api": "npm --prefix apps/api run build",
+    "build:admin": "npm --prefix apps/admin run build",
+    "test:api": "npm --prefix apps/api run test"
+  }
+}

@@ -1,0 +1,93 @@
+import {
+  FARMORA_BRAND,
+  FARMORA_COLORS,
+  FARMORA_DESIGN_TOKENS,
+  FARMORA_RADII,
+  FARMORA_SPACING,
+  FARMORA_TYPOGRAPHY,
+} from '@farmora/shared';
+import { ProduceCategory } from '@farmora/types';
+import { Platform } from 'react-native';
+
+export const FarmoraTheme = {
+  brand: FARMORA_BRAND,
+  colors: FARMORA_COLORS,
+  spacing: FARMORA_SPACING,
+  radii: FARMORA_RADII,
+  typography: FARMORA_TYPOGRAPHY,
+  tokens: FARMORA_DESIGN_TOKENS,
+  shadows: {
+    card: Platform.select({
+      android: { elevation: 2 },
+      default: {
+        shadowColor: '#234F35',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.08,
+        shadowRadius: 8,
+      },
+    }),
+    elevated: Platform.select({
+      android: { elevation: 4 },
+      default: {
+        shadowColor: '#234F35',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.14,
+        shadowRadius: 12,
+      },
+    }),
+  },
+} as const;
+
+export const CATEGORY_VISUALS: Record<
+  ProduceCategory,
+  {
+    label: string;
+    shortLabel: string;
+    icon: string;
+    tint: string;
+    accent: string;
+  }
+> = {
+  [ProduceCategory.VEGETABLES]: {
+    label: 'Fresh Vegetables',
+    shortLabel: 'Veggies',
+    icon: 'nutrition-outline',
+    tint: '#DCE8D5',
+    accent: '#234F35',
+  },
+  [ProduceCategory.FRUITS]: {
+    label: 'Orchard Fruits',
+    shortLabel: 'Fruits',
+    icon: 'sunny-outline',
+    tint: '#F9EBC8',
+    accent: '#9C6B16',
+  },
+  [ProduceCategory.LEAFY_GREENS]: {
+    label: 'Leafy Greens',
+    shortLabel: 'Greens',
+    icon: 'leaf-outline',
+    tint: '#D4E8D6',
+    accent: '#234F35',
+  },
+  [ProduceCategory.GRAINS_PULSES]: {
+    label: 'Grains & Pulses',
+    shortLabel: 'Grains',
+    icon: 'basket-outline',
+    tint: '#EFE6D5',
+    accent: '#5E4B28',
+  },
+  [ProduceCategory.DAIRY_EGGS]: {
+    label: 'Dairy & Eggs',
+    shortLabel: 'Dairy',
+    icon: 'water-outline',
+    tint: '#F8F8F1',
+    accent: '#477B50',
+  },
+  [ProduceCategory.HERBS_SPICES]: {
+    label: 'Herbs & Spices',
+    shortLabel: 'Herbs',
+    icon: 'sparkles-outline',
+    tint: '#E2ECD9',
+    accent: '#234F35',
+  },
+};
