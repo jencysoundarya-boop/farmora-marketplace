@@ -130,7 +130,7 @@ export class OrdersController {
     return wrapResponse(cancelled, 'Order cancelled successfully.');
   }
 
-  @Roles(UserRole.FARMER, UserRole.ADMIN)
+  @Roles(UserRole.ADMIN)
   @Patch(':id/status')
   async updateOrderStatus(
     @Param('id', ParseUUIDPipe) id: string,

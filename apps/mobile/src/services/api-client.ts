@@ -62,7 +62,7 @@ function extractErrorMessage(body: unknown, status: number): string {
   return `Request failed (${status})`;
 }
 
-async function performRefreshTokenRotation(): Promise<string | null> {
+export async function performRefreshTokenRotation(): Promise<string | null> {
   if (refreshInFlight) {
     return refreshInFlight;
   }
@@ -136,17 +136,26 @@ export async function apiRequest<T>(
   }
 
   let response: Response;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15_000);
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
     });
-  } catch {
+  } catch (err) {
+    const isTimeout =
+      err instanceof Error && err.name === 'AbortError';
     throw new ApiError(
       0,
-      `Cannot reach FARMORA API at ${API_BASE_URL}. Ensure the API is running and your phone is on the same Wi-Fi.`,
+      isTimeout
+        ? 'Request timed out. Please check your internet connection and try again.'
+        : `Cannot reach FARMORA API at ${API_BASE_URL}. Ensure the API is running and your phone is on the same Wi-Fi.`,
     );
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   if (

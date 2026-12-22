@@ -187,8 +187,8 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async emitAndDispatch(input: EmitNotificationInput) {
-    const created = await this.emit(input);
     const channels = input.channels ?? [NotificationChannel.PUSH];
+    const created = await this.emit({ ...input, channels: undefined });
     const category = this.resolveCategory(input.eventType, input.category);
     await this.dispatchExternalChannels({
       eventId: created.id,

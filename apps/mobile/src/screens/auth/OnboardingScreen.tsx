@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FarmoraButton } from '@/components/ui/FarmoraButton';
+import { FarmoraLogo } from '@/components/ui/FarmoraLogo';
 import { useAuthStore } from '@/store/useAuthStore';
 import { FarmoraTheme } from '@/theme/farmora';
 
@@ -50,15 +51,7 @@ export function OnboardingScreen() {
       ]}
     >
       <View style={styles.topBar}>
-        <Text
-          style={{
-            color: colors.forestGreen,
-            fontSize: typography.fontSize.lg,
-            fontWeight: typography.fontWeight.bold,
-          }}
-        >
-          {FarmoraTheme.brand.name}
-        </Text>
+        <FarmoraLogo variant="full" size={32} />
         <Pressable onPress={() => void finishOnboarding('/(auth)/login')}>
           <Text
             style={{

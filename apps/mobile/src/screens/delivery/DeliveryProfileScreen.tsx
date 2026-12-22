@@ -28,6 +28,7 @@ import {
 import { ApiError } from '@/services/api-client';
 import { authService } from '@/services/auth.service';
 import { deliveryService } from '@/services/delivery.service';
+import { uploadPrivateDocument } from '@/services/upload.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { FarmoraTheme } from '@/theme/farmora';
 import { formatDateShort } from '@/utils/format';
@@ -97,13 +98,17 @@ export function DeliveryProfileScreen() {
       });
       if (picked.canceled || !picked.assets?.[0]) return;
       setUploading(true);
-      const uploaded = await deliveryService.uploadImage(picked.assets[0]);
       if (target === 'photo') {
+        const uploaded = await deliveryService.uploadImage(picked.assets[0]);
         setProfilePhotoUrl(uploaded.url);
       } else if (target === 'license') {
-        setLicenseImageUrl(uploaded.url);
+        const uploaded = await uploadPrivateDocument(picked.assets[0]);
+        setLicenseImageUrl(uploaded.signedUrl ?? uploaded.url);
       } else {
-        setDocumentUrls((prev) => [...prev, uploaded.url].slice(0, 6));
+        const uploaded = await uploadPrivateDocument(picked.assets[0]);
+        setDocumentUrls((prev) =>
+          [...prev, uploaded.signedUrl ?? uploaded.url].slice(0, 6),
+        );
       }
     } catch (err) {
       Alert.alert(

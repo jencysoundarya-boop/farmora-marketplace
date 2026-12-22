@@ -1,6 +1,6 @@
 import { UserRole } from '@farmora/types';
 import { create } from 'zustand';
-import { registerSessionExpiredListener } from '@/services/api-client';
+import { ApiError, registerSessionExpiredListener } from '@/services/api-client';
 import { authService } from '@/services/auth.service';
 import { tokenStorage } from '@/services/token-storage';
 import type { CustomerUser } from '@/types/marketplace';
@@ -66,8 +66,13 @@ export const useAuthStore = create<AuthState>((set) => {
           user,
           hasSeenOnboarding: seenOnboarding,
         });
-      } catch {
-        await tokenStorage.clearTokens();
+      } catch (err) {
+        const isAuthFailure =
+          err instanceof ApiError &&
+          (err.statusCode === 401 || err.statusCode === 403);
+        if (isAuthFailure) {
+          await tokenStorage.clearTokens();
+        }
         const seenOnboarding = await tokenStorage
           .getOnboardingCompleted()
           .catch(() => false);

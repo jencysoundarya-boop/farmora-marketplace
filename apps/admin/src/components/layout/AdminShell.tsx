@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { FARMORA_BRAND } from '@farmora/shared';
 import { UserRole } from '@farmora/types';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
@@ -125,10 +126,12 @@ export function AdminShell({
     }
   }, [hydrated, isAuthorized, router]);
 
-  // Real-time SSE subscription for live order & delivery updates
+  // Real-time SSE subscription for live order & delivery updates (ignores heartbeats, reconnects with backoff)
   useEffect(() => {
     if (!isAuthorized || !accessToken) return;
     const controller = new AbortController();
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let attempt = 0;
 
     const connect = async () => {
       try {
@@ -139,6 +142,10 @@ export function AdminShell({
           },
           signal: controller.signal,
         });
+        if (!res.ok) {
+          throw new Error(`SSE status ${res.status}`);
+        }
+        attempt = 0;
         const reader = res.body?.getReader();
         if (!reader) return;
         const decoder = new TextDecoder();
@@ -149,7 +156,10 @@ export function AdminShell({
           buffer += decoder.decode(value, { stream: true });
           const frames = buffer.split('\n\n');
           buffer = frames.pop() ?? '';
-          if (frames.some((f) => f.includes('data:'))) {
+          const hasDomainEvent = frames.some(
+            (f) => f.includes('data:') && !f.includes('event: HEARTBEAT') && !f.includes('"type":"HEARTBEAT"'),
+          );
+          if (hasDomainEvent) {
             void queryClient.invalidateQueries({ queryKey: ['admin', 'dashboard'] });
             void queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] });
             void queryClient.invalidateQueries({ queryKey: ['admin', 'deliveries'] });
@@ -157,12 +167,22 @@ export function AdminShell({
           }
         }
       } catch {
-        // Ignore abort / network interruptions cleanly
+        // Reconnect below unless unmounted
+      }
+      if (!controller.signal.aborted) {
+        const delayMs = Math.min(30_000, 2_000 * 2 ** attempt);
+        attempt += 1;
+        reconnectTimer = setTimeout(() => {
+          void connect();
+        }, delayMs);
       }
     };
 
     void connect();
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+    };
   }, [isAuthorized, accessToken, queryClient]);
 
   const handleLogout = async () => {
@@ -238,8 +258,15 @@ export function AdminShell({
       >
         <div className="flex h-16 items-center justify-between border-b border-white/15 px-4">
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-gold font-bold text-dark-text">
-              F
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
+              <Image
+                src="/farmora-logo-mark.png"
+                alt="FARMORA logo"
+                width={28}
+                height={28}
+                className="h-7 w-7 object-contain"
+                priority
+              />
             </div>
             {sidebarOpen ? (
               <div>
@@ -293,9 +320,20 @@ export function AdminShell({
           />
           <aside className="relative z-10 flex w-72 flex-col bg-forest-green text-white shadow-2xl">
             <div className="flex h-16 items-center justify-between border-b border-white/15 px-4">
-              <span className="font-bold tracking-wide">
-                {FARMORA_BRAND.name} Admin
-              </span>
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white p-1">
+                  <Image
+                    src="/farmora-logo-mark.png"
+                    alt="FARMORA logo"
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 object-contain"
+                  />
+                </div>
+                <span className="font-bold tracking-wide">
+                  {FARMORA_BRAND.name} Admin
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}

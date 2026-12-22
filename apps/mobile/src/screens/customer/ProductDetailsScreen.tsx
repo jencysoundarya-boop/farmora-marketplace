@@ -28,6 +28,7 @@ import {
   formatQuantity,
   formatUnit,
   getCategoryLabel,
+  getEffectiveUnitPrice,
 } from '@/utils/format';
 
 export function ProductDetailsScreen() {
@@ -41,15 +42,28 @@ export function ProductDetailsScreen() {
   const { colors, radii, spacing, typography } = FarmoraTheme;
 
   const item = produceQuery.data;
-  const maxQty = item ? Math.max(1, Math.floor(Number(item.availableQty))) : 1;
+  const minQty = item?.minOrderQty
+    ? Math.max(1, Math.ceil(Number(item.minOrderQty)))
+    : 1;
+  const maxQty = item
+    ? Math.max(minQty, Math.floor(Number(item.availableQty)))
+    : 1;
+  const effectivePrice = item
+    ? getEffectiveUnitPrice(item.priceInr, item.discountPercent)
+    : 0;
+  const hasDiscount = item ? Number(item.discountPercent ?? 0) > 0 : false;
+  const effectiveQty = Math.max(minQty, quantity);
 
   const handleAddToCart = async () => {
     if (!item) return;
     try {
-      await addToCart.mutateAsync({ produceItemId: item.id, quantity });
+      await addToCart.mutateAsync({
+        produceItemId: item.id,
+        quantity: effectiveQty,
+      });
       Alert.alert(
         'Added to Cart',
-        `${quantity} ${formatUnit(item.unit)} of ${item.name} added.`,
+        `${effectiveQty} ${formatUnit(item.unit)} of ${item.name} added.`,
         [
           { text: 'Keep Shopping', style: 'cancel' },
           {
@@ -153,15 +167,28 @@ export function ProductDetailsScreen() {
                 {item.name}
               </Text>
 
-              <Text
-                style={{
-                  color: colors.primaryGreen,
-                  fontSize: typography.fontSize.xl,
-                  fontWeight: typography.fontWeight.bold,
-                }}
-              >
-                {formatInr(item.priceInr)} / {formatUnit(item.unit)}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+                <Text
+                  style={{
+                    color: colors.primaryGreen,
+                    fontSize: typography.fontSize.xl,
+                    fontWeight: typography.fontWeight.bold,
+                  }}
+                >
+                  {formatInr(effectivePrice)} / {formatUnit(item.unit)}
+                </Text>
+                {hasDiscount ? (
+                  <Text
+                    style={{
+                      color: '#5B6E61',
+                      fontSize: typography.fontSize.sm,
+                      textDecorationLine: 'line-through',
+                    }}
+                  >
+                    {formatInr(item.priceInr)}
+                  </Text>
+                ) : null}
+              </View>
             </View>
 
             <FarmoraCard variant="cream" style={{ gap: spacing.sm }}>
@@ -275,7 +302,7 @@ export function ProductDetailsScreen() {
               ]}
             >
               <Pressable
-                onPress={() => setQuantity((q) => Math.max(1, q - 1))}
+                onPress={() => setQuantity((q) => Math.max(minQty, q - 1))}
                 style={styles.stepBtn}
               >
                 <Ionicons name="remove" size={18} color={colors.forestGreen} />
@@ -289,10 +316,12 @@ export function ProductDetailsScreen() {
                   textAlign: 'center',
                 }}
               >
-                {quantity}
+                {effectiveQty}
               </Text>
               <Pressable
-                onPress={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                onPress={() =>
+                  setQuantity((q) => Math.min(maxQty, Math.max(minQty, q) + 1))
+                }
                 style={styles.stepBtn}
               >
                 <Ionicons name="add" size={18} color={colors.forestGreen} />
@@ -301,7 +330,7 @@ export function ProductDetailsScreen() {
 
             <View style={{ flex: 1 }}>
               <FarmoraButton
-                label={`Add · ${formatInr(Number(item.priceInr) * quantity)}`}
+                label={`Add · ${formatInr(effectivePrice * effectiveQty)}`}
                 onPress={() => void handleAddToCart()}
                 loading={addToCart.isPending}
                 disabled={Number(item.availableQty) <= 0 || !item.isAvailable}

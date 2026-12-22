@@ -1,7 +1,7 @@
 'use client';
 
-import { FARMORA_BRAND } from '@farmora/shared';
 import { UserRole } from '@farmora/types';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError } from '@/lib/api-client';
@@ -65,16 +65,20 @@ export default function AdminLoginPage() {
       <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-sage-green bg-white shadow-xl md:grid-cols-5">
         <div className="flex flex-col justify-between bg-forest-green p-8 text-white md:col-span-2">
           <div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-gold text-xl font-bold text-dark-text">
-              F
+            <div className="inline-flex items-center justify-center rounded-2xl bg-white px-4 py-3 shadow-sm">
+              <Image
+                src="/farmora-logo.png"
+                alt="FARMORA — Farm to Home, Fresh to You"
+                width={220}
+                height={54}
+                className="h-auto w-full max-w-[220px] object-contain"
+                priority
+              />
             </div>
-            <h1 className="mt-5 text-2xl font-bold tracking-wide">
-              {FARMORA_BRAND.name}
-            </h1>
-            <p className="mt-1 text-sm text-sage-green">
-              {FARMORA_BRAND.tagline}
+            <p className="mt-5 text-sm font-semibold text-accent-gold">
+              Operations Admin Console
             </p>
-            <p className="mt-6 text-xs leading-relaxed text-cream/85">
+            <p className="mt-3 text-xs leading-relaxed text-cream/85">
               Operations control plane for farmer verification, delivery
               partner coordination, produce inventory oversight, and Cash on
               Delivery reconciliation.

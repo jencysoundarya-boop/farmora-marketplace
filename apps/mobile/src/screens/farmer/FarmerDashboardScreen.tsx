@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FarmoraBadge } from '@/components/ui/FarmoraBadge';
 import { FarmoraButton } from '@/components/ui/FarmoraButton';
 import { FarmoraCard } from '@/components/ui/FarmoraCard';
+import { FarmoraLogo } from '@/components/ui/FarmoraLogo';
 import { StateView } from '@/components/ui/StateView';
 import { useFarmerDashboard } from '@/hooks/useFarmerQueries';
 import { FarmoraTheme } from '@/theme/farmora';
@@ -47,26 +48,29 @@ export function FarmerDashboardScreen() {
         ]}
       >
         <View style={styles.rowBetween}>
-          <View style={{ flex: 1 }}>
-            <Text
-              style={{
-                color: colors.sageGreen,
-                fontSize: typography.fontSize.xs,
-                fontWeight: typography.fontWeight.semibold,
-              }}
-            >
-              FARMORA FARMER STUDIO
-            </Text>
-            <Text
-              numberOfLines={1}
-              style={{
-                color: colors.white,
-                fontSize: typography.fontSize.xl,
-                fontWeight: typography.fontWeight.bold,
-              }}
-            >
-              {data?.farm.farmName ?? 'Your Farm Dashboard'}
-            </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+            <FarmoraLogo variant="mark" size={32} badge />
+            <View style={{ flex: 1 }}>
+              <Text
+                style={{
+                  color: colors.sageGreen,
+                  fontSize: typography.fontSize.xs,
+                  fontWeight: typography.fontWeight.semibold,
+                }}
+              >
+                FARMORA FARMER STUDIO
+              </Text>
+              <Text
+                numberOfLines={1}
+                style={{
+                  color: colors.white,
+                  fontSize: typography.fontSize.xl,
+                  fontWeight: typography.fontWeight.bold,
+                }}
+              >
+                {data?.farm.farmName ?? 'Your Farm Dashboard'}
+              </Text>
+            </View>
           </View>
 
           {data ? (

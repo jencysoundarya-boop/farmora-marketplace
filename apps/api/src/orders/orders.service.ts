@@ -516,12 +516,15 @@ export class OrdersService {
         const lineTotal = unitPrice.mul(requestedQty).toDecimalPlaces(2);
         subtotal = subtotal.add(lineTotal).toDecimalPlaces(2);
 
-        const prevQty = new Prisma.Decimal(produce.availableQty);
-        const nextQty = prevQty.sub(requestedQty).toDecimalPlaces(2);
+        const refreshed = await tx.produceItem.findUniqueOrThrow({
+          where: { id: produce.id },
+          select: { availableQty: true },
+        });
+        const nextQty = new Prisma.Decimal(refreshed.availableQty).toDecimalPlaces(2);
         stockReservations.push({
           produceItemId: produce.id,
           farmerId: produce.farmerId,
-          previousQty: prevQty,
+          previousQty: nextQty.add(requestedQty).toDecimalPlaces(2),
           deltaQty: requestedQty.neg(),
           newQty: nextQty,
         });
@@ -847,25 +850,47 @@ export class OrdersService {
         ? 'Cancelled by administrator'
         : 'Cancelled by customer');
 
-    const cancelledResult = await this.prisma.$transaction(async (tx) => {
+      const cancelledResult = await this.prisma.$transaction(async (tx) => {
       const now = new Date();
-
-      await tx.order.update({
+      const freshOrder = await tx.order.findUniqueOrThrow({
         where: { id: order.id },
+        include: {
+          farmerOrders: { include: { items: true } },
+          payments: {
+            include: { refunds: true },
+            orderBy: { attemptNumber: 'desc' },
+          },
+          delivery: true,
+        },
+      });
+
+      const claimed = await tx.order.updateMany({
+        where: {
+          id: order.id,
+          status: { notIn: [OrderStatus.CANCELLED, OrderStatus.DELIVERED] },
+          ...(actor.role === UserRole.CUSTOMER
+            ? { status: { notIn: [OrderStatus.CANCELLED, OrderStatus.DELIVERED, OrderStatus.OUT_FOR_DELIVERY] } }
+            : {}),
+        },
         data: {
           status: OrderStatus.CANCELLED,
           cancelledAt: now,
           cancellationReason: reason,
-          ...(order.inventoryReleasedAt === null
+          ...(freshOrder.inventoryReleasedAt === null
             ? { inventoryReleasedAt: now }
             : {}),
         },
       });
+      if (claimed.count !== 1) {
+        throw new BadRequestException(
+          'Order can no longer be cancelled in its current state.',
+        );
+      }
 
       await tx.orderStatusHistory.create({
         data: {
           orderId: order.id,
-          fromStatus: order.status,
+          fromStatus: freshOrder.status,
           toStatus: OrderStatus.CANCELLED,
           actorId: actor.userId,
           actorRole: actor.role,
@@ -873,7 +898,7 @@ export class OrdersService {
         },
       });
 
-      for (const fo of order.farmerOrders) {
+      for (const fo of freshOrder.farmerOrders) {
         if (
           fo.status !== FarmerOrderStatus.CANCELLED &&
           fo.status !== FarmerOrderStatus.REJECTED
@@ -899,7 +924,7 @@ export class OrdersService {
             },
           });
 
-          if (order.inventoryReleasedAt === null) {
+          if (freshOrder.inventoryReleasedAt === null) {
             for (const item of fo.items) {
               const restored = await tx.produceItem.update({
                 where: { id: item.produceItemId },
@@ -929,12 +954,12 @@ export class OrdersService {
       }
 
       if (
-        order.delivery &&
-        order.delivery.status !== DeliveryStatus.DELIVERED &&
-        order.delivery.status !== DeliveryStatus.CANCELLED
+        freshOrder.delivery &&
+        freshOrder.delivery.status !== DeliveryStatus.DELIVERED &&
+        freshOrder.delivery.status !== DeliveryStatus.CANCELLED
       ) {
         await tx.deliveryAssignment.update({
-          where: { id: order.delivery.id },
+          where: { id: freshOrder.delivery.id },
           data: { status: DeliveryStatus.CANCELLED },
         });
       }
@@ -1138,10 +1163,37 @@ export class OrdersService {
       );
     }
 
-    const updatedFarmerOrder = await this.prisma.$transaction(async (tx) => {
+    const txOutcome = await this.prisma.$transaction(async (tx) => {
       const now = new Date();
-      const updatedSub = await tx.farmerOrder.update({
+      const freshFo = await tx.farmerOrder.findUniqueOrThrow({
         where: { id: farmerOrder.id },
+        include: {
+          items: true,
+          order: {
+            include: {
+              farmerOrders: true,
+              payments: { include: { refunds: true } },
+              delivery: true,
+            },
+          },
+        },
+      });
+
+      if (freshFo.order.status === OrderStatus.CANCELLED) {
+        throw new BadRequestException(
+          'Cannot update sub-order of a cancelled parent order.',
+        );
+      }
+
+      const freshAllowed = ALLOWED_FARMER_TRANSITIONS[freshFo.status] ?? [];
+      if (!freshAllowed.includes(dto.status)) {
+        throw new BadRequestException(
+          `Invalid farmer order transition from ${freshFo.status} to ${dto.status}.`,
+        );
+      }
+
+      const claimedSub = await tx.farmerOrder.updateMany({
+        where: { id: farmerOrder.id, status: freshFo.status },
         data: {
           status: dto.status,
           ...(dto.status === FarmerOrderStatus.CONFIRMED
@@ -1165,12 +1217,21 @@ export class OrdersService {
             : {}),
         },
       });
+      if (claimedSub.count !== 1) {
+        throw new BadRequestException(
+          'Sub-order was concurrently modified. Please refresh and try again.',
+        );
+      }
+
+      const updatedSub = await tx.farmerOrder.findUniqueOrThrow({
+        where: { id: farmerOrder.id },
+      });
 
       await tx.orderStatusHistory.create({
         data: {
-          orderId: farmerOrder.orderId,
-          farmerOrderId: farmerOrder.id,
-          fromStatus: farmerOrder.status,
+          orderId: freshFo.orderId,
+          farmerOrderId: freshFo.id,
+          fromStatus: freshFo.status,
           toStatus: dto.status,
           actorId: actor.userId,
           actorRole: actor.role,
@@ -1180,13 +1241,13 @@ export class OrdersService {
         },
       });
 
-      // Restore inventory for rejected sub-order if parent inventory wasn't already released
+      // Restore inventory for rejected/cancelled sub-order if parent inventory wasn't already released
       if (
         (dto.status === FarmerOrderStatus.REJECTED ||
           dto.status === FarmerOrderStatus.CANCELLED) &&
-        farmerOrder.order.inventoryReleasedAt === null
+        freshFo.order.inventoryReleasedAt === null
       ) {
-        for (const item of farmerOrder.items) {
+        for (const item of freshFo.items) {
           const restored = await tx.produceItem.update({
             where: { id: item.produceItemId },
             data: { availableQty: { increment: item.quantity } },
@@ -1202,17 +1263,17 @@ export class OrdersService {
               previousQty: restoredPrevQty,
               deltaQty: item.quantity,
               newQty: restoredNewQty,
-              reason: `Restored after farmer ${dto.status.toLowerCase()} (${farmerOrder.farmerOrderNumber})`,
+              reason: `Restored after farmer ${dto.status.toLowerCase()} (${freshFo.farmerOrderNumber})`,
               actorId: actor.userId,
-              orderId: farmerOrder.orderId,
+              orderId: freshFo.orderId,
             },
           });
         }
       }
 
       // Recompute parent order status based on all farmer sub-orders
-      const siblings = farmerOrder.order.farmerOrders.map((fo) =>
-        fo.id === farmerOrder.id ? { ...fo, status: dto.status } : fo,
+      const siblings = freshFo.order.farmerOrders.map((fo) =>
+        fo.id === freshFo.id ? { ...fo, status: dto.status } : fo,
       );
       const activeSiblings = siblings.filter(
         (fo) =>
@@ -1230,25 +1291,94 @@ export class OrdersService {
             fo.status === FarmerOrderStatus.READY_FOR_PICKUP ||
             fo.status === FarmerOrderStatus.PICKED_UP,
         ) &&
-        (farmerOrder.order.status === OrderStatus.PENDING ||
-          farmerOrder.order.status === OrderStatus.CONFIRMED)
+        (freshFo.order.status === OrderStatus.PENDING ||
+          freshFo.order.status === OrderStatus.CONFIRMED)
       ) {
         nextParentStatus = OrderStatus.PACKED;
       } else if (
         activeSiblings.some(
           (fo) => fo.status === FarmerOrderStatus.CONFIRMED,
         ) &&
-        farmerOrder.order.status === OrderStatus.PENDING
+        freshFo.order.status === OrderStatus.PENDING
       ) {
         nextParentStatus = OrderStatus.CONFIRMED;
       }
 
-      // If rejected & parent was PAID, queue refund request (full if all cancelled, else partial for this farm's subtotal)
+      // Recalculate COD parent order totals on partial rejection/cancellation
       if (
-        dto.status === FarmerOrderStatus.REJECTED &&
-        hasPaidOnline
+        (dto.status === FarmerOrderStatus.REJECTED ||
+          dto.status === FarmerOrderStatus.CANCELLED) &&
+        activeSiblings.length > 0
       ) {
-        const paidPayment = farmerOrder.order.payments.find(
+        const recalculatedSubtotal = activeSiblings
+          .reduce(
+            (sum, fo) => sum.add(fo.subtotalInr).toDecimalPlaces(2),
+            ZERO_DECIMAL,
+          )
+          .toDecimalPlaces(2);
+        const deliveryFee = new Prisma.Decimal(freshFo.order.deliveryFeeInr);
+        const discount = new Prisma.Decimal(freshFo.order.discountInr ?? 0);
+        const recalculatedTotal = Prisma.Decimal.max(
+          ZERO_DECIMAL,
+          recalculatedSubtotal.add(deliveryFee).sub(discount),
+        ).toDecimalPlaces(2);
+
+        await tx.order.update({
+          where: { id: freshFo.orderId },
+          data: {
+            subtotalInr: recalculatedSubtotal,
+            totalInr: recalculatedTotal,
+          },
+        });
+
+        for (const p of freshFo.order.payments) {
+          if (
+            p.method === PaymentMethod.COD &&
+            p.status === PaymentStatus.PENDING
+          ) {
+            await tx.payment.update({
+              where: { id: p.id },
+              data: { amountInr: recalculatedTotal },
+            });
+          }
+        }
+      }
+
+      // Cancel delivery assignment & pending COD payments when all sub-orders are cancelled/rejected
+      if (activeSiblings.length === 0) {
+        if (
+          freshFo.order.delivery &&
+          freshFo.order.delivery.status !== DeliveryStatus.DELIVERED &&
+          freshFo.order.delivery.status !== DeliveryStatus.CANCELLED
+        ) {
+          await tx.deliveryAssignment.update({
+            where: { id: freshFo.order.delivery.id },
+            data: { status: DeliveryStatus.CANCELLED },
+          });
+        }
+        for (const p of freshFo.order.payments) {
+          if (p.status === PaymentStatus.PENDING) {
+            await tx.payment.update({
+              where: { id: p.id },
+              data: { status: PaymentStatus.CANCELLED },
+            });
+            await tx.paymentStatusHistory.create({
+              data: {
+                paymentId: p.id,
+                fromStatus: p.status,
+                toStatus: PaymentStatus.CANCELLED,
+                source: 'ALL_SUBORDERS_CANCELLED',
+                actorId: actor.userId,
+                reason: 'All farmer sub-orders rejected or cancelled',
+              },
+            });
+          }
+        }
+      }
+
+      // If rejected & parent was PAID, queue refund request (full if all cancelled, else partial for this farm's subtotal)
+      if (dto.status === FarmerOrderStatus.REJECTED && hasPaidOnline) {
+        const paidPayment = freshFo.order.payments.find(
           (p) => p.status === PaymentStatus.PAID,
         );
         if (paidPayment) {
@@ -1269,7 +1399,7 @@ export class OrdersService {
           const refundAmt = isFullCancel
             ? remaining
             : Prisma.Decimal.min(
-                new Prisma.Decimal(farmerOrder.subtotalInr),
+                new Prisma.Decimal(freshFo.subtotalInr),
                 remaining,
               );
 
@@ -1277,7 +1407,7 @@ export class OrdersService {
             await tx.refund.create({
               data: {
                 paymentId: paidPayment.id,
-                orderId: farmerOrder.orderId,
+                orderId: freshFo.orderId,
                 amountInr: refundAmt,
                 currency: paidPayment.currency,
                 isPartial: !isFullCancel,
@@ -1297,9 +1427,9 @@ export class OrdersService {
         }
       }
 
-      if (nextParentStatus && nextParentStatus !== farmerOrder.order.status) {
+      if (nextParentStatus && nextParentStatus !== freshFo.order.status) {
         await tx.order.update({
-          where: { id: farmerOrder.orderId },
+          where: { id: freshFo.orderId },
           data: {
             status: nextParentStatus,
             ...(nextParentStatus === OrderStatus.CONFIRMED
@@ -1322,8 +1452,8 @@ export class OrdersService {
 
         await tx.orderStatusHistory.create({
           data: {
-            orderId: farmerOrder.orderId,
-            fromStatus: farmerOrder.order.status,
+            orderId: freshFo.orderId,
+            fromStatus: freshFo.order.status,
             toStatus: nextParentStatus,
             actorId: actor.userId,
             actorRole: actor.role,
@@ -1335,8 +1465,12 @@ export class OrdersService {
         });
       }
 
-      return updatedSub;
+      return {
+        updatedSub,
+        effectiveParentStatus: nextParentStatus ?? freshFo.order.status,
+      };
     });
+    const updatedFarmerOrder = txOutcome.updatedSub;
 
     if (this.notifications) {
       const label =
@@ -1378,7 +1512,7 @@ export class OrdersService {
             : 'FARMER_ORDER_UPDATED',
         orderId: farmerOrder.orderId,
         orderNumber: farmerOrder.order.orderNumber,
-        orderStatus: farmerOrder.order.status,
+        orderStatus: txOutcome.effectiveParentStatus,
         farmerOrderId: farmerOrder.id,
         farmerOrderStatus: dto.status,
         customerId: farmerOrder.order.customerId,
@@ -1396,6 +1530,12 @@ export class OrdersService {
     actor: AuthenticatedUser,
     reason?: string,
   ) {
+    if (actor.role !== UserRole.ADMIN) {
+      throw new ForbiddenException(
+        'Only administrators may update parent order status directly.',
+      );
+    }
+
     if (status === OrderStatus.CANCELLED) {
       return this.cancelOrder(id, { reason }, actor);
     }

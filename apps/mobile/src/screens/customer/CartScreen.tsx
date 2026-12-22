@@ -19,7 +19,7 @@ import { useCart, useCartMutations } from '@/hooks/useMarketplaceQueries';
 import { ApiError } from '@/services/api-client';
 import { FarmoraTheme } from '@/theme/farmora';
 import type { CartItem } from '@/types/marketplace';
-import { formatInr, formatUnit } from '@/utils/format';
+import { formatInr, formatUnit, getEffectiveUnitPrice } from '@/utils/format';
 
 export function CartScreen() {
   const router = useRouter();
@@ -169,7 +169,10 @@ export function CartScreen() {
                 {group.items.map((item) => {
                   const qty = Number(item.quantity);
                   const lineTotal =
-                    Number(item.produceItem.priceInr) * qty;
+                    getEffectiveUnitPrice(
+                      item.produceItem.priceInr,
+                      item.produceItem.discountPercent,
+                    ) * qty;
                   return (
                     <View
                       key={item.id}

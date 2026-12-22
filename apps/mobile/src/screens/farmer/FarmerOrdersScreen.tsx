@@ -137,7 +137,9 @@ export function FarmerOrdersScreen() {
         ) : (
           ordersQuery.data.map((fo) => {
             const meta = getFarmerOrderStatusMeta(fo.status);
-            const payment = fo.order.payments?.[0];
+            const payment = fo.order.payments?.length
+              ? fo.order.payments[fo.order.payments.length - 1]
+              : undefined;
             return (
               <Pressable
                 key={fo.id}

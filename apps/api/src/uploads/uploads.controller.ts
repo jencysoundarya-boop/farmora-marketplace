@@ -138,9 +138,13 @@ export class UploadsController {
     );
     res.setHeader('Content-Type', doc.mimeType);
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+    const safeFilename = doc.filename
+      .replace(/[\r\n";\\]/g, '_')
+      .replace(/[^\x20-\x7E]/g, '_')
+      .slice(0, 120);
     res.setHeader(
       'Content-Disposition',
-      `inline; filename="${doc.filename.replaceAll('"', '')}"`,
+      `inline; filename="${safeFilename || 'document'}"`,
     );
     res.send(doc.buffer);
   }

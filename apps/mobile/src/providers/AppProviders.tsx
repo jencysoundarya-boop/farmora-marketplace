@@ -35,6 +35,7 @@ function RealtimeAndPushBridge() {
     // Lightweight fallback sync when runtime environment doesn't expose ReadableStream over fetch
     const syncInterval = setInterval(() => {
       void queryClient.invalidateQueries({ queryKey: ['orders'] });
+      void queryClient.invalidateQueries({ queryKey: ['farmer'] });
       void queryClient.invalidateQueries({ queryKey: ['delivery'] });
       void queryClient.invalidateQueries({ queryKey: ['notifications'] });
     }, 20_000);

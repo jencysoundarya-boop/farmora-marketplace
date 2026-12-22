@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
@@ -166,16 +167,42 @@ export function SettingsScreen() {
           >
             <View style={{ flex: 1 }}>
               <Text style={{ color: colors.darkText, fontWeight: '600' }}>
-                Email &amp; SMS Delivery OTP Alerts
+                SMS Delivery OTP Alerts
               </Text>
               <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
-                Order confirmations, OTPs, and delivery alerts
+                Delivery OTPs and urgent dispatch SMS alerts
               </Text>
             </View>
             <Switch
               value={prefsQuery.data?.smsEnabled ?? true}
+              onValueChange={(next) => updatePrefs.mutate({ smsEnabled: next })}
+              trackColor={{ false: colors.sageGreen, true: colors.primaryGreen }}
+              thumbColor={colors.white}
+            />
+          </View>
+
+          <View
+            style={[
+              styles.switchRow,
+              {
+                borderTopWidth: 1,
+                borderTopColor: colors.sageGreen,
+                paddingTop: spacing.md,
+              },
+            ]}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.darkText, fontWeight: '600' }}>
+                Email Order Updates
+              </Text>
+              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                Order confirmations and status receipts by email
+              </Text>
+            </View>
+            <Switch
+              value={prefsQuery.data?.emailEnabled ?? true}
               onValueChange={(next) =>
-                updatePrefs.mutate({ smsEnabled: next, emailEnabled: next })
+                updatePrefs.mutate({ emailEnabled: next })
               }
               trackColor={{ false: colors.sageGreen, true: colors.primaryGreen }}
               thumbColor={colors.white}
@@ -216,13 +243,15 @@ export function SettingsScreen() {
               fontWeight: typography.fontWeight.bold,
             }}
           >
-            Environment Info
+            App Info
           </Text>
+          {__DEV__ ? (
+            <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              API Endpoint: {API_BASE_URL}
+            </Text>
+          ) : null}
           <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
-            API Endpoint: {API_BASE_URL}
-          </Text>
-          <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
-            App Version: 0.1.0 (Customer Android Build)
+            App Version: {Constants.expoConfig?.version ?? '1.0.0'}
           </Text>
         </FarmoraCard>
 

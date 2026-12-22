@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   Optional,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -426,16 +427,10 @@ export class AuthService {
 
     if (user.role !== UserRole.ADMIN) {
       if (passwordValid) {
-        await this.prisma.adminAuditLog.create({
-          data: {
-            adminUserId: user.id,
-            action: 'ADMIN_LOGIN_DENIED_ROLE',
-            resourceType: 'User',
-            resourceId: user.id,
-            metadata: { attemptedRole: user.role },
-            ipAddress: meta.ipAddress,
-          },
-        });
+        Logger.warn(
+          `Denied admin login for non-admin user ${user.id} (role=${user.role}, ip=${meta.ipAddress ?? 'unknown'})`,
+          AuthService.name,
+        );
       }
       throw new ForbiddenException('Administrator privileges required.');
     }
@@ -501,43 +496,60 @@ export class AuthService {
     }
 
     const tokenHash = this.hashToken(rawRefreshToken);
-    const tokenRecord = await this.prisma.refreshToken.findUnique({
-      where: { tokenHash },
-      include: {
-        user: { select: SAFE_AUTH_USER_SELECT },
-      },
-    });
-
-    if (!tokenRecord) {
-      throw new UnauthorizedException('Refresh token not recognized.');
-    }
-
     const now = new Date();
 
-    // Reuse detection: if a rotated/revoked token is replayed, revoke entire token family
-    if (tokenRecord.revokedAt !== null || tokenRecord.replacedByTokenId !== null) {
-      await this.prisma.refreshToken.updateMany({
-        where: { familyId: tokenRecord.familyId, revokedAt: null },
+    const outcome = await this.prisma.$transaction(async (tx) => {
+      const tokenRecord = await tx.refreshToken.findUnique({
+        where: { tokenHash },
+        include: {
+          user: { select: SAFE_AUTH_USER_SELECT },
+        },
+      });
+
+      if (!tokenRecord) {
+        return { kind: 'not_found' as const };
+      }
+
+      // Reuse detection: if a rotated/revoked token is replayed, revoke entire token family
+      if (
+        tokenRecord.revokedAt !== null ||
+        tokenRecord.replacedByTokenId !== null
+      ) {
+        await tx.refreshToken.updateMany({
+          where: { familyId: tokenRecord.familyId, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        return { kind: 'reuse' as const };
+      }
+
+      if (tokenRecord.expiresAt <= now) {
+        await tx.refreshToken.update({
+          where: { id: tokenRecord.id },
+          data: { revokedAt: now },
+        });
+        return { kind: 'expired' as const };
+      }
+
+      if (!tokenRecord.user.isActive) {
+        return { kind: 'inactive' as const };
+      }
+
+      const claimed = await tx.refreshToken.updateMany({
+        where: {
+          id: tokenRecord.id,
+          revokedAt: null,
+          replacedByTokenId: null,
+        },
         data: { revokedAt: now },
       });
-      throw new UnauthorizedException(
-        'Refresh token reuse detected. All sessions in this family have been revoked.',
-      );
-    }
+      if (claimed.count !== 1) {
+        await tx.refreshToken.updateMany({
+          where: { familyId: tokenRecord.familyId, revokedAt: null },
+          data: { revokedAt: now },
+        });
+        return { kind: 'reuse' as const };
+      }
 
-    if (tokenRecord.expiresAt <= now) {
-      await this.prisma.refreshToken.update({
-        where: { id: tokenRecord.id },
-        data: { revokedAt: now },
-      });
-      throw new UnauthorizedException('Refresh token expired.');
-    }
-
-    if (!tokenRecord.user.isActive) {
-      throw new ForbiddenException('Account is deactivated.');
-    }
-
-    return this.prisma.$transaction(async (tx) => {
       const nextTokens = await this.issueSessionTokens(
         tx,
         tokenRecord.user,
@@ -548,18 +560,36 @@ export class AuthService {
       await tx.refreshToken.update({
         where: { id: tokenRecord.id },
         data: {
-          revokedAt: now,
           replacedByTokenId: nextTokens.tokenId,
         },
       });
 
       return {
-        user: tokenRecord.user,
-        accessToken: nextTokens.accessToken,
-        refreshToken: nextTokens.refreshToken,
-        expiresIn: nextTokens.expiresIn,
+        kind: 'ok' as const,
+        result: {
+          user: tokenRecord.user,
+          accessToken: nextTokens.accessToken,
+          refreshToken: nextTokens.refreshToken,
+          expiresIn: nextTokens.expiresIn,
+        },
       };
     });
+
+    if (outcome.kind === 'not_found') {
+      throw new UnauthorizedException('Refresh token not recognized.');
+    }
+    if (outcome.kind === 'reuse') {
+      throw new UnauthorizedException(
+        'Refresh token reuse detected. All sessions in this family have been revoked.',
+      );
+    }
+    if (outcome.kind === 'expired') {
+      throw new UnauthorizedException('Refresh token expired.');
+    }
+    if (outcome.kind === 'inactive') {
+      throw new ForbiddenException('Account is deactivated.');
+    }
+    return outcome.result;
   }
 
   async logout(userId: string, rawRefreshToken: string) {

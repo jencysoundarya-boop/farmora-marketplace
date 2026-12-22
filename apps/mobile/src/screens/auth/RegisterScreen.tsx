@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FarmoraButton } from '@/components/ui/FarmoraButton';
 import { FarmoraCard } from '@/components/ui/FarmoraCard';
 import { FarmoraInput } from '@/components/ui/FarmoraInput';
+import { FarmoraLogo } from '@/components/ui/FarmoraLogo';
 import { ApiError } from '@/services/api-client';
 import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -170,15 +171,7 @@ export function RegisterScreen() {
           }}
         >
           <View style={{ gap: spacing.xs }}>
-            <Text
-              style={{
-                color: colors.primaryGreen,
-                fontSize: typography.fontSize.sm,
-                fontWeight: typography.fontWeight.bold,
-              }}
-            >
-              {FarmoraTheme.brand.name}
-            </Text>
+            <FarmoraLogo variant="full" size={42} style={{ marginBottom: spacing.xs }} />
             <Text
               style={{
                 color: colors.forestGreen,

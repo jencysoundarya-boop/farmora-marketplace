@@ -152,6 +152,7 @@ export class AuthController {
     return wrapResponse(result, 'Password has been reset.');
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @Post('verify/email/request')
   async requestEmailVerification(@CurrentUser() user: AuthenticatedUser) {
@@ -159,6 +160,7 @@ export class AuthController {
     return wrapResponse(result);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @Post('verify/email/confirm')
   async confirmEmailVerification(
@@ -172,6 +174,7 @@ export class AuthController {
     return wrapResponse(result, 'Email verified.');
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @Post('verify/phone/request')
   async requestPhoneVerification(
@@ -185,6 +188,7 @@ export class AuthController {
     return wrapResponse(result);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @HttpCode(HttpStatus.OK)
   @Post('verify/phone/confirm')
   async confirmPhoneVerification(

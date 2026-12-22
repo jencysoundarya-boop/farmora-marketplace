@@ -69,12 +69,18 @@ export function DeliveryDetailScreen() {
       ),
   );
 
-  const handleCallPhone = (phone?: string | null) => {
+  const handleCallPhone = async (phone?: string | null) => {
     if (!phone) {
       Alert.alert('No Phone', 'Phone number is not available.');
       return;
     }
-    void Linking.openURL(`tel:${phone}`);
+    const url = `tel:${phone}`;
+    const supported = await Linking.canOpenURL(url).catch(() => false);
+    if (!supported) {
+      Alert.alert('Dialer Unavailable', `Please dial ${phone} manually.`);
+      return;
+    }
+    await Linking.openURL(url);
   };
 
   const handleAccept = async () => {
@@ -599,8 +605,11 @@ export function DeliveryDetailScreen() {
               <FarmoraInput
                 label="Customer 6-Digit OTP"
                 value={otpInput}
-                onChangeText={setOtpInput}
+                onChangeText={(text) =>
+                  setOtpInput(text.replace(/[^0-9]/g, '').slice(0, 6))
+                }
                 keyboardType="number-pad"
+                maxLength={6}
                 placeholder="Enter OTP shared by customer"
               />
               <Text style={{ color: colors.darkText, fontSize: typography.fontSize.sm }}>

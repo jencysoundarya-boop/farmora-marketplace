@@ -809,6 +809,11 @@ export class DeliveriesService {
               ],
             },
           },
+          none: {
+            status: {
+              in: [FarmerOrderStatus.PENDING, FarmerOrderStatus.CONFIRMED],
+            },
+          },
         },
       },
       select: {
@@ -1315,6 +1320,14 @@ export class DeliveriesService {
         `Complete all farm pickup stops before starting delivery (${incompleteStops.length} remaining).`,
       );
     }
+    const pickedUpCount = existing.pickupStops.filter(
+      (s) => s.status === PickupStopStatus.PICKED_UP,
+    ).length;
+    if (existing.pickupStops.length > 0 && pickedUpCount === 0) {
+      throw new BadRequestException(
+        'At least one farm pickup stop must be picked up before starting delivery.',
+      );
+    }
 
     const otp = crypto.randomInt(100000, 999999).toString();
     const otpHash = hashOtp(otp);
@@ -1418,50 +1431,6 @@ export class DeliveriesService {
       );
     }
 
-    if (!existing.deliveryOtpHash) {
-      throw new BadRequestException(
-        'Delivery OTP has not been initialized for this assignment.',
-      );
-    }
-
-    const nowCheck = new Date();
-    if (
-      existing.deliveryOtpLockedUntil &&
-      existing.deliveryOtpLockedUntil > nowCheck
-    ) {
-      throw new BadRequestException(
-        'Delivery OTP verification temporarily locked due to too many failed attempts.',
-      );
-    }
-    if (
-      existing.deliveryOtpExpiresAt &&
-      existing.deliveryOtpExpiresAt < nowCheck
-    ) {
-      throw new BadRequestException(
-        'Delivery OTP has expired. Request fresh dispatch confirmation.',
-      );
-    }
-
-    const candidateHash = hashOtp(dto.otp);
-    if (!safeTimingEqualHex(existing.deliveryOtpHash, candidateHash)) {
-      const nextAttempts = existing.deliveryOtpAttempts + 1;
-      const shouldLock = nextAttempts >= existing.deliveryOtpMaxAttempts;
-      await this.prisma.deliveryAssignment.update({
-        where: { id: assignmentId },
-        data: {
-          deliveryOtpAttempts: nextAttempts,
-          ...(shouldLock
-            ? { deliveryOtpLockedUntil: new Date(Date.now() + 15 * 60_000) }
-            : {}),
-        },
-      });
-      throw new BadRequestException(
-        shouldLock
-          ? 'Invalid customer delivery OTP. Maximum verification attempts exceeded.'
-          : 'Invalid customer delivery OTP.',
-      );
-    }
-
     const codPayment = existing.order.payments.find(
       (p) => p.method === PaymentMethod.COD,
     );
@@ -1484,10 +1453,51 @@ export class DeliveriesService {
       }
     }
 
-    const completed = await this.prisma.$transaction(async (tx) => {
+    const candidateHash = hashOtp(dto.otp);
+    const txOutcome = await this.prisma.$transaction(async (tx) => {
       const now = new Date();
-      const updated = await tx.deliveryAssignment.update({
+      const fresh = await tx.deliveryAssignment.findUniqueOrThrow({
         where: { id: assignmentId },
+      });
+
+      if (
+        fresh.status !== DeliveryStatus.OUT_FOR_DELIVERY &&
+        fresh.status !== DeliveryStatus.IN_TRANSIT
+      ) {
+        return { kind: 'bad_status' as const, status: fresh.status };
+      }
+      if (!fresh.deliveryOtpHash) {
+        return { kind: 'no_otp' as const };
+      }
+      if (fresh.deliveryOtpLockedUntil && fresh.deliveryOtpLockedUntil > now) {
+        return { kind: 'locked' as const };
+      }
+      if (fresh.deliveryOtpExpiresAt && fresh.deliveryOtpExpiresAt < now) {
+        return { kind: 'expired' as const };
+      }
+
+      if (!safeTimingEqualHex(fresh.deliveryOtpHash, candidateHash)) {
+        const nextAttempts = fresh.deliveryOtpAttempts + 1;
+        const shouldLock = nextAttempts >= fresh.deliveryOtpMaxAttempts;
+        await tx.deliveryAssignment.update({
+          where: { id: assignmentId },
+          data: {
+            deliveryOtpAttempts: { increment: 1 },
+            ...(shouldLock
+              ? { deliveryOtpLockedUntil: new Date(Date.now() + 15 * 60_000) }
+              : {}),
+          },
+        });
+        return { kind: 'invalid_otp' as const, shouldLock };
+      }
+
+      const claimed = await tx.deliveryAssignment.updateMany({
+        where: {
+          id: assignmentId,
+          status: {
+            in: [DeliveryStatus.OUT_FOR_DELIVERY, DeliveryStatus.IN_TRANSIT],
+          },
+        },
         data: {
           status: DeliveryStatus.DELIVERED,
           otpVerifiedAt: now,
@@ -1506,6 +1516,13 @@ export class DeliveriesService {
               }
             : {}),
         },
+      });
+      if (claimed.count !== 1) {
+        return { kind: 'bad_status' as const, status: fresh.status };
+      }
+
+      const updated = await tx.deliveryAssignment.findUniqueOrThrow({
+        where: { id: assignmentId },
         select: SAFE_DELIVERY_SELECT,
       });
 
@@ -1565,8 +1582,38 @@ export class DeliveriesService {
         );
       }
 
-      return updated;
+      return { kind: 'ok' as const, updated };
     });
+
+    if (txOutcome.kind === 'bad_status') {
+      throw new BadRequestException(
+        `Order must be OUT_FOR_DELIVERY before completion (current: ${txOutcome.status}).`,
+      );
+    }
+    if (txOutcome.kind === 'no_otp') {
+      throw new BadRequestException(
+        'Delivery OTP has not been initialized for this assignment.',
+      );
+    }
+    if (txOutcome.kind === 'locked') {
+      throw new BadRequestException(
+        'Delivery OTP verification temporarily locked due to too many failed attempts.',
+      );
+    }
+    if (txOutcome.kind === 'expired') {
+      throw new BadRequestException(
+        'Delivery OTP has expired. Request fresh dispatch confirmation.',
+      );
+    }
+    if (txOutcome.kind === 'invalid_otp') {
+      throw new BadRequestException(
+        txOutcome.shouldLock
+          ? 'Invalid customer delivery OTP. Maximum verification attempts exceeded.'
+          : 'Invalid customer delivery OTP.',
+      );
+    }
+
+    const completed = txOutcome.updated;
 
     await this.notifications.dispatchExternalChannels({
       recipientUserId: existing.order.customerId,
@@ -1817,6 +1864,45 @@ export class DeliveriesService {
 
     const existing = await this.requireAssignmentWithOwnership(id, actor);
 
+    const terminalStatuses: DeliveryStatus[] = [
+      DeliveryStatus.DELIVERED,
+      DeliveryStatus.FAILED,
+      DeliveryStatus.CANCELLED,
+    ];
+    if (terminalStatuses.includes(existing.status)) {
+      throw new BadRequestException(
+        `Cannot transition delivery from terminal status ${existing.status}.`,
+      );
+    }
+
+    const allowedDirectTransitions: Partial<
+      Record<DeliveryStatus, DeliveryStatus[]>
+    > = {
+      [DeliveryStatus.ASSIGNED]: [DeliveryStatus.CANCELLED],
+      [DeliveryStatus.ACCEPTED]: [
+        DeliveryStatus.PICKUP_IN_PROGRESS,
+        DeliveryStatus.CANCELLED,
+      ],
+      [DeliveryStatus.PICKUP_IN_PROGRESS]: [
+        DeliveryStatus.PICKED_UP,
+        DeliveryStatus.CANCELLED,
+      ],
+      [DeliveryStatus.PICKED_UP]: [DeliveryStatus.CANCELLED],
+      [DeliveryStatus.OUT_FOR_DELIVERY]: [DeliveryStatus.IN_TRANSIT],
+      [DeliveryStatus.IN_TRANSIT]: [],
+    };
+    const allowedNext = allowedDirectTransitions[existing.status] ?? [];
+    if (!allowedNext.includes(status)) {
+      throw new BadRequestException(
+        `Invalid delivery status transition from ${existing.status} to ${status}.`,
+      );
+    }
+    if (status === DeliveryStatus.CANCELLED && actor.role !== UserRole.ADMIN) {
+      throw new ForbiddenException(
+        'Only administrators may cancel a delivery assignment directly.',
+      );
+    }
+
     if (status === DeliveryStatus.PICKED_UP) {
       const incompleteStops = existing.pickupStops.filter(
         (s) =>
@@ -1826,6 +1912,14 @@ export class DeliveriesService {
       if (incompleteStops.length > 0) {
         throw new BadRequestException(
           'Cannot mark pickup complete until all farm stops are picked up.',
+        );
+      }
+      const pickedUpCount = existing.pickupStops.filter(
+        (s) => s.status === PickupStopStatus.PICKED_UP,
+      ).length;
+      if (existing.pickupStops.length > 0 && pickedUpCount === 0) {
+        throw new BadRequestException(
+          'At least one farm stop must be picked up before completing pickup.',
         );
       }
     }

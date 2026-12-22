@@ -16,6 +16,7 @@ import { CategoryPills } from '@/components/marketplace/CategoryPills';
 import { FarmCard } from '@/components/marketplace/FarmCard';
 import { ProduceCard } from '@/components/marketplace/ProduceCard';
 import { FarmoraBadge } from '@/components/ui/FarmoraBadge';
+import { FarmoraLogo } from '@/components/ui/FarmoraLogo';
 import { StateView } from '@/components/ui/StateView';
 import {
   useCartMutations,
@@ -89,20 +90,23 @@ export function HomeScreen() {
           ]}
         >
           <View style={styles.heroTop}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: colors.sageGreen, fontSize: typography.fontSize.xs }}>
-                FARMORA · From Farm to Home
-              </Text>
-              <Text
-                style={{
-                  color: colors.white,
-                  fontSize: typography.fontSize['2xl'],
-                  fontWeight: typography.fontWeight.bold,
-                  marginTop: 2,
-                }}
-              >
-                Hello, {firstName}
-              </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+              <FarmoraLogo variant="mark" size={34} badge />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: colors.sageGreen, fontSize: typography.fontSize.xs }}>
+                  FARMORA · From Farm to Home
+                </Text>
+                <Text
+                  style={{
+                    color: colors.white,
+                    fontSize: typography.fontSize['2xl'],
+                    fontWeight: typography.fontWeight.bold,
+                    marginTop: 2,
+                  }}
+                >
+                  Hello, {firstName}
+                </Text>
+              </View>
             </View>
             <FarmoraBadge label="Fresh Harvest" tone="gold" />
           </View>

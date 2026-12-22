@@ -108,7 +108,10 @@ export class PaymentsService {
   ) {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
-      include: { payments: { orderBy: { attemptNumber: 'desc' } } },
+      include: {
+        payments: { orderBy: { attemptNumber: 'desc' } },
+        delivery: true,
+      },
     });
     if (!order) {
       throw new NotFoundException(`Order ${orderId} not found.`);
@@ -134,15 +137,34 @@ export class PaymentsService {
       );
     }
 
+    if (order.delivery && order.delivery.status !== 'DELIVERED') {
+      throw new BadRequestException(
+        'Cannot mark COD collected before the delivery is completed.',
+      );
+    }
+
     return this.prisma.$transaction(async (tx) => {
+      const now = new Date();
       const updated = await tx.payment.update({
         where: { id: codPayment.id },
         data: {
           status: PaymentStatus.PAID,
-          paidAt: new Date(),
+          paidAt: now,
         },
         select: SAFE_PAYMENT_SELECT,
       });
+
+      if (order.delivery && !order.delivery.codReconciledAt) {
+        await tx.deliveryAssignment.update({
+          where: { id: order.delivery.id },
+          data: {
+            codReconciledAt: now,
+            codReconciledById: admin.userId,
+            codReconcileNotes:
+              notes?.trim() || 'COD cash remitted & reconciled via payments API',
+          },
+        });
+      }
 
       await tx.paymentStatusHistory.create({
         data: {

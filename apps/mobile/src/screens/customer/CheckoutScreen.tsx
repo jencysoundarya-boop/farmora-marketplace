@@ -24,7 +24,7 @@ import {
 import { ApiError } from '@/services/api-client';
 import { FarmoraTheme } from '@/theme/farmora';
 import type { PaymentMethod } from '@/types/marketplace';
-import { formatInr, formatUnit } from '@/utils/format';
+import { formatInr, formatUnit, getEffectiveUnitPrice } from '@/utils/format';
 
 const COD_OPTION: {
   method: PaymentMethod;
@@ -60,16 +60,20 @@ export function CheckoutScreen() {
   const items = cartQuery.data?.items ?? [];
   const summary = cartQuery.data?.summary;
 
+  const [checkoutNonce] = useState(
+    () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+  );
+
   const checkoutIdempotencyKey = useMemo(() => {
     const cartSig = items
       .map((i) => `${i.produceItemId}:${i.quantity}`)
       .sort()
       .join('|');
-    return `chk-${selectedAddressId ?? 'none'}-${paymentMethod}-${cartSig}`.slice(
+    return `chk-${checkoutNonce}-${selectedAddressId ?? 'none'}-${paymentMethod}-${cartSig}`.slice(
       0,
       120,
     );
-  }, [items, paymentMethod, selectedAddressId]);
+  }, [checkoutNonce, items, paymentMethod, selectedAddressId]);
 
   const handlePlaceOrder = async () => {
     if (!selectedAddressId) {
@@ -299,7 +303,10 @@ export function CheckoutScreen() {
                   </Text>
                   <Text style={{ color: colors.darkText, fontWeight: '600' }}>
                     {formatInr(
-                      Number(item.produceItem.priceInr) * Number(item.quantity),
+                      getEffectiveUnitPrice(
+                        item.produceItem.priceInr,
+                        item.produceItem.discountPercent,
+                      ) * Number(item.quantity),
                     )}
                   </Text>
                 </View>

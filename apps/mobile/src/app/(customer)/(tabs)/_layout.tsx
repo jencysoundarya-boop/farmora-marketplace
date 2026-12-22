@@ -1,9 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCart } from '@/hooks/useMarketplaceQueries';
 import { FarmoraTheme } from '@/theme/farmora';
 
 export default function CustomerTabsLayout() {
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(8, insets.bottom);
   const cartQuery = useCart();
   const itemCount = cartQuery.data?.summary.itemCount ?? 0;
   const { colors } = FarmoraTheme;
@@ -17,8 +20,8 @@ export default function CustomerTabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.white,
           borderTopColor: colors.sageGreen,
-          height: 62,
-          paddingBottom: 8,
+          height: 54 + bottomPadding,
+          paddingBottom: bottomPadding,
           paddingTop: 6,
         },
         tabBarLabelStyle: {

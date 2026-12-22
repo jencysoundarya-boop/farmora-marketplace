@@ -1,8 +1,8 @@
 import { UserRole } from '@farmora/types';
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { FarmoraLogo } from '@/components/ui/FarmoraLogo';
 import { useAuthStore } from '@/store/useAuthStore';
 import { FarmoraTheme } from '@/theme/farmora';
 
@@ -31,48 +31,20 @@ export function SplashScreenView() {
     }
   }, [status, user?.role, hasSeenOnboarding, router]);
 
-  const { colors, spacing, typography } = FarmoraTheme;
+  const { colors, spacing } = FarmoraTheme;
 
   return (
     <View
       style={[
         styles.container,
-        { backgroundColor: colors.forestGreen, padding: spacing['2xl'] },
+        { backgroundColor: colors.white, padding: spacing['2xl'] },
       ]}
     >
-      <View
-        style={[
-          styles.logoCircle,
-          { backgroundColor: colors.accentGold },
-        ]}
-      >
-        <Ionicons name="leaf" size={44} color={colors.forestGreen} />
-      </View>
-
-      <Text
-        style={{
-          color: colors.white,
-          fontSize: 34,
-          fontWeight: typography.fontWeight.bold,
-          letterSpacing: 1.5,
-          marginTop: spacing.lg,
-        }}
-      >
-        {FarmoraTheme.brand.name}
-      </Text>
-      <Text
-        style={{
-          color: colors.sageGreen,
-          fontSize: typography.fontSize.base,
-          marginTop: spacing.xs,
-        }}
-      >
-        {FarmoraTheme.brand.tagline}
-      </Text>
+      <FarmoraLogo variant="full" size={64} />
 
       <ActivityIndicator
         size="small"
-        color={colors.accentGold}
+        color={colors.forestGreen}
         style={{ marginTop: spacing['3xl'] }}
       />
     </View>
@@ -82,13 +54,6 @@ export function SplashScreenView() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoCircle: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },

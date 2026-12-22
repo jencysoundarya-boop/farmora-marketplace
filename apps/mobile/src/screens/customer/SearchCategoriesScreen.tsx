@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ProduceCategory } from '@farmora/types';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -25,13 +25,19 @@ const CATEGORIES = Object.values(ProduceCategory);
 export function SearchCategoriesScreen() {
   const router = useRouter();
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<
     ProduceCategory | undefined
   >();
   const [organicOnly, setOrganicOnly] = useState(false);
 
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const produceQuery = useProduceList({
-    search,
+    search: debouncedSearch,
     category: selectedCategory,
     organic: organicOnly ? true : undefined,
   });

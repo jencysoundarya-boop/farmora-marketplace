@@ -10,8 +10,8 @@ import type {
   ProduceStockLog,
   ProduceUnit,
 } from '@/types/marketplace';
-import { API_BASE_URL, ApiError, apiRequest } from './api-client';
-import { tokenStorage } from './token-storage';
+import { apiRequest } from './api-client';
+import { uploadImageAsset } from './upload.service';
 
 export interface UpdateFarmerProfileInput {
   fullName?: string;
@@ -159,38 +159,6 @@ export const farmerService = {
     fileName?: string | null;
     mimeType?: string | null;
   }): Promise<{ url: string; path: string; filename: string }> {
-    const accessToken = await tokenStorage.getAccessToken();
-    const formData = new FormData();
-    const fallbackName = `farmora-${Date.now()}.jpg`;
-    formData.append('file', {
-      uri: asset.uri,
-      name: asset.fileName ?? fallbackName,
-      type: asset.mimeType ?? 'image/jpeg',
-    } as unknown as Blob);
-
-    const response = await fetch(`${API_BASE_URL}/uploads/images`, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-      },
-      body: formData,
-    });
-
-    const json = (await response.json()) as ApiEnvelope<{
-      url: string;
-      path: string;
-      filename: string;
-    }> & { message?: string };
-
-    if (!response.ok) {
-      throw new ApiError(
-        response.status,
-        json?.message ?? 'Image upload failed.',
-        json,
-      );
-    }
-
-    return json.data;
+    return uploadImageAsset(asset);
   },
 };

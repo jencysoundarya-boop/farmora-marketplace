@@ -12,7 +12,7 @@ services:
     region: singapore
     plan: starter
     rootDir: .
-    buildCommand: npm ci && npm run build:packages && cd apps/api && npx prisma generate && npm run build
+    buildCommand: npm ci && npm run build:packages && cd apps/api && npm ci && npx prisma generate && npm run build
     preDeployCommand: cd apps/api && npx prisma migrate deploy
     startCommand: cd apps/api && npm run start:prod
     healthCheckPath: /api/v1/health

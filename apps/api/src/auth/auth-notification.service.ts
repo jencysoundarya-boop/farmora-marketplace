@@ -80,7 +80,7 @@ export class AuthNotificationService {
       await this.smsProvider.sendSms({
         toPhone: payload.target,
         template: 'phone_verification_otp',
-        body: `Your FARMORA verification OTP is ${payload.token}. Valid for 15 minutes.`,
+        body: `Your FARMORA verification OTP is ${payload.token}. Valid for 10 minutes.`,
         containsSensitiveOtp: true,
       });
     }

@@ -78,7 +78,8 @@ export function downloadCsv(
   if (typeof window === 'undefined' || rows.length === 0) return;
   const headers = Object.keys(rows[0]);
   const escapeCell = (val: unknown): string => {
-    const str = val === null || val === undefined ? '' : String(val);
+    const raw = val === null || val === undefined ? '' : String(val);
+    const str = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
     if (/[",\n\r]/.test(str)) {
       return `"${str.replaceAll('"', '""')}"`;
     }

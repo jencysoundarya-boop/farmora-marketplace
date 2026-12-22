@@ -39,7 +39,9 @@ export function FarmerOrderDetailScreen() {
 
   const { colors, spacing, typography } = FarmoraTheme;
   const fo = orderQuery.data;
-  const codPayment = fo?.order.payments?.[0];
+  const codPayment = fo?.order.payments?.length
+    ? fo.order.payments[fo.order.payments.length - 1]
+    : undefined;
 
   const handleTransition = async (
     nextStatus: FarmerOrderStatus,

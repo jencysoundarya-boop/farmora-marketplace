@@ -17,6 +17,17 @@ export function formatInr(value: string | number): string {
   return `${FARMORA_BRAND.defaultCurrencySymbol}${num.toFixed(2)}`;
 }
 
+export function getEffectiveUnitPrice(
+  priceInr: string | number,
+  discountPercent?: string | number | null,
+): number {
+  const base = Number(priceInr);
+  const pct = Number(discountPercent ?? 0);
+  if (!Number.isFinite(base)) return 0;
+  if (!Number.isFinite(pct) || pct <= 0) return base;
+  return Number((base * (1 - Math.min(100, pct) / 100)).toFixed(2));
+}
+
 export function formatUnit(unit: ProduceUnit): string {
   const labels: Record<ProduceUnit, string> = {
     KG: 'kg',

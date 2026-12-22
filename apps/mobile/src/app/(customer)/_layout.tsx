@@ -1,12 +1,27 @@
+import { UserRole } from '@farmora/types';
 import { Redirect, Stack } from 'expo-router';
 import { useAuthStore } from '@/store/useAuthStore';
 import { FarmoraTheme } from '@/theme/farmora';
 
 export default function CustomerLayout() {
   const status = useAuthStore((s) => s.status);
+  const user = useAuthStore((s) => s.user);
 
   if (status === 'unauthenticated') {
     return <Redirect href="/(auth)/login" />;
+  }
+  if (status === 'authenticated' && user?.role !== UserRole.CUSTOMER) {
+    return (
+      <Redirect
+        href={
+          user?.role === UserRole.FARMER
+            ? '/(farmer)/(tabs)'
+            : user?.role === UserRole.DELIVERY_PARTNER
+              ? '/(delivery)/(tabs)'
+              : '/(auth)/login'
+        }
+      />
+    );
   }
 
   return (

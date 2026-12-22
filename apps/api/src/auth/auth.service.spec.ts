@@ -11,6 +11,7 @@ describe('AuthService', () => {
   let authService: AuthService;
   let jwtService: JwtService;
   let prismaMock: {
+    $transaction: ReturnType<typeof vi.fn>;
     refreshToken: {
       findUnique: ReturnType<typeof vi.fn>;
       updateMany: ReturnType<typeof vi.fn>;
@@ -23,6 +24,9 @@ describe('AuthService', () => {
 
   beforeEach(async () => {
     prismaMock = {
+      $transaction: vi.fn(async (cb: (tx: typeof prismaMock) => unknown) =>
+        cb(prismaMock),
+      ),
       refreshToken: {
         findUnique: vi.fn(),
         updateMany: vi.fn(),

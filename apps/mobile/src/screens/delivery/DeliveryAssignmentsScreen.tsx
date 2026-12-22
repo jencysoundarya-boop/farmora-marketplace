@@ -16,6 +16,7 @@ import { FarmoraCard } from '@/components/ui/FarmoraCard';
 import { StateView } from '@/components/ui/StateView';
 import {
   useAvailableDeliveries,
+  useDeliveryDashboard,
   useDeliveryList,
   useDeliveryWorkflowMutations,
 } from '@/hooks/useDeliveryQueries';
@@ -41,8 +42,10 @@ const STATUS_FILTERS: Array<{ label: string; value?: DeliveryStatus }> = [
 export function DeliveryAssignmentsScreen() {
   const router = useRouter();
   const [filter, setFilter] = useState<DeliveryStatus | undefined>();
+  const dashboardQuery = useDeliveryDashboard();
   const listQuery = useDeliveryList(filter);
   const availableQuery = useAvailableDeliveries();
+  const isVerified = Boolean(dashboardQuery.data?.partner.isVerified);
   const { claimOrder } = useDeliveryWorkflowMutations();
   const { colors, radii, spacing, typography } = FarmoraTheme;
 
@@ -140,7 +143,7 @@ export function DeliveryAssignmentsScreen() {
           })}
         </ScrollView>
 
-        {availableQuery.data && availableQuery.data.length > 0 && !filter ? (
+        {isVerified && availableQuery.data && availableQuery.data.length > 0 && !filter ? (
           <View style={{ gap: spacing.sm }}>
             <Text
               style={{

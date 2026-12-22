@@ -11,7 +11,17 @@ export default function FarmerLayout() {
     return <Redirect href="/(auth)/login" />;
   }
   if (status === 'authenticated' && user?.role !== UserRole.FARMER) {
-    return <Redirect href="/(customer)/(tabs)" />;
+    return (
+      <Redirect
+        href={
+          user?.role === UserRole.DELIVERY_PARTNER
+            ? '/(delivery)/(tabs)'
+            : user?.role === UserRole.CUSTOMER
+              ? '/(customer)/(tabs)'
+              : '/(auth)/login'
+        }
+      />
+    );
   }
 
   return (

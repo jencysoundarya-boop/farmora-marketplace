@@ -69,6 +69,81 @@ function sha256Hex(data: Buffer | string): string {
   return crypto.createHash('sha256').update(data).digest('hex');
 }
 
+function encodeRfc3986(value: string): string {
+  return encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+}
+
+function encodeObjectKeyPath(storageKey: string): string {
+  return storageKey
+    .replace(/\\/g, '/')
+    .split('/')
+    .filter((segment) => segment.length > 0 && segment !== '.' && segment !== '..')
+    .map(encodeRfc3986)
+    .join('/');
+}
+
+export function buildS3ObjectUrl(params: {
+  bucket: string;
+  region?: string;
+  endpoint?: string;
+  storageKey: string;
+}): URL {
+  const bucket = params.bucket.trim();
+  if (!bucket) {
+    throw new BadRequestException(
+      'S3_BUCKET must be configured when STORAGE_PROVIDER=s3.',
+    );
+  }
+  const region = params.region?.trim() || 'ap-south-1';
+  const encodedKey = encodeObjectKeyPath(params.storageKey);
+  const endpointRaw = params.endpoint?.trim();
+
+  if (!endpointRaw) {
+    return new URL(
+      `https://${bucket}.s3.${region}.amazonaws.com/${encodedKey}`,
+    );
+  }
+
+  const parsed = new URL(endpointRaw);
+  const trimmedBasePath = parsed.pathname.replace(/\/+$/, '');
+  const lowerHost = parsed.hostname.toLowerCase();
+  const lowerBucket = bucket.toLowerCase();
+
+  // Upgrade generic AWS regional endpoint (e.g. https://s3.ap-south-1.amazonaws.com)
+  // to virtual-hosted-style so the bucket is never dropped from the URL.
+  const isGenericAwsS3Host = /^s3([.-][a-z0-9-]+)?\.amazonaws\.com$/i.test(
+    lowerHost,
+  );
+  if (isGenericAwsS3Host && trimmedBasePath === '') {
+    return new URL(`https://${bucket}.${parsed.host}/${encodedKey}`);
+  }
+
+  // Already a virtual-hosted URL containing the bucket subdomain (e.g. <bucket>.s3... or <bucket>.r2...)
+  if (lowerHost.startsWith(`${lowerBucket}.`)) {
+    return new URL(`${parsed.origin}${trimmedBasePath}/${encodedKey}`);
+  }
+
+  // Custom S3-compatible endpoint (e.g. Cloudflare R2, MinIO, Backblaze B2):
+  // avoid duplicating bucket if the endpoint path already ends with /<bucket>.
+  const encodedBucket = encodeRfc3986(bucket);
+  const pathSegments = trimmedBasePath
+    .split('/')
+    .filter((s) => s.length > 0);
+  const lastSegment = pathSegments[pathSegments.length - 1];
+  const alreadyHasBucketPath =
+    lastSegment !== undefined &&
+    decodeURIComponent(lastSegment).toLowerCase() === lowerBucket;
+
+  const finalPath = alreadyHasBucketPath
+    ? `${trimmedBasePath}/${encodedKey}`
+    : `${trimmedBasePath}/${encodedBucket}/${encodedKey}`;
+
+  return new URL(`${parsed.origin}${finalPath}`);
+}
+
 @Injectable()
 export class StorageProvider {
   get providerName(): 'local' | 's3' {
@@ -186,13 +261,13 @@ export class StorageProvider {
     const region = process.env.S3_REGION?.trim() || 'ap-south-1';
     const accessKey = process.env.S3_ACCESS_KEY_ID?.trim() ?? '';
     const secretKey = process.env.S3_SECRET_ACCESS_KEY?.trim() ?? '';
-    const endpoint =
-      process.env.S3_ENDPOINT?.trim() ||
-      `https://${bucket}.s3.${region}.amazonaws.com`;
 
-    const url = new URL(
-      `${endpoint.replace(/\/$/, '')}/${storageKey.replace(/^\//, '')}`,
-    );
+    const url = buildS3ObjectUrl({
+      bucket,
+      region,
+      endpoint: process.env.S3_ENDPOINT,
+      storageKey,
+    });
     const now = new Date();
     const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
     const dateStamp = amzDate.slice(0, 8);
@@ -206,7 +281,7 @@ export class StorageProvider {
 
     const canonicalQuery = Array.from(url.searchParams.entries())
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+      .map(([k, v]) => `${encodeRfc3986(k)}=${encodeRfc3986(v)}`)
       .join('&');
 
     const canonicalRequest = [
@@ -253,12 +328,12 @@ export class StorageProvider {
       );
     }
 
-    const endpoint =
-      process.env.S3_ENDPOINT?.trim() ||
-      `https://${bucket}.s3.${region}.amazonaws.com`;
-    const objectUrl = new URL(
-      `${endpoint.replace(/\/$/, '')}/${storageKey.replace(/^\//, '')}`,
-    );
+    const objectUrl = buildS3ObjectUrl({
+      bucket,
+      region,
+      endpoint: process.env.S3_ENDPOINT,
+      storageKey,
+    });
 
     const payloadHash = sha256Hex(input.buffer);
     const now = new Date();
@@ -313,10 +388,11 @@ export class StorageProvider {
     }
 
     const publicBase = process.env.STORAGE_PUBLIC_BASE_URL?.trim();
+    const encodedKey = encodeObjectKeyPath(storageKey);
     const publicUrl =
       input.visibility === 'PUBLIC'
         ? publicBase
-          ? `${publicBase.replace(/\/$/, '')}/${storageKey}`
+          ? `${publicBase.replace(/\/$/, '')}/${encodedKey}`
           : objectUrl.toString()
         : null;
 

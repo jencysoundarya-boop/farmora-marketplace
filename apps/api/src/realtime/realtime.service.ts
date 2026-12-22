@@ -47,6 +47,7 @@ export class RealtimeService {
   private isAuthorizedForEvent(
     actor: AuthenticatedUser,
     event: OrderRealtimeEvent,
+    partnerCanReceivePool = false,
   ): boolean {
     if (actor.role === UserRole.ADMIN) {
       return true;
@@ -60,15 +61,31 @@ export class RealtimeService {
     if (actor.role === UserRole.DELIVERY_PARTNER) {
       return (
         event.partnerUserId === actor.userId ||
-        event.type === 'DELIVERY_ORDER_AVAILABLE'
+        (partnerCanReceivePool && event.type === 'DELIVERY_ORDER_AVAILABLE')
       );
     }
     return false;
   }
 
   subscribeForUser(actor: AuthenticatedUser): Observable<MessageEvent> {
+    let partnerPoolAllowed = false;
+    if (actor.role === UserRole.DELIVERY_PARTNER) {
+      void this.prisma.deliveryPartnerProfile
+        .findUnique({
+          where: { userId: actor.userId },
+          select: { isVerified: true, isAvailable: true },
+        })
+        .then((profile) => {
+          partnerPoolAllowed = Boolean(profile?.isVerified && profile?.isAvailable);
+        })
+        .catch(() => {
+          partnerPoolAllowed = false;
+        });
+    }
     return this.events$.pipe(
-      filter((event) => this.isAuthorizedForEvent(actor, event)),
+      filter((event) =>
+        this.isAuthorizedForEvent(actor, event, partnerPoolAllowed),
+      ),
       map(
         (event): MessageEvent => ({
           type: event.type,

@@ -1,9 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDeliveryDashboard } from '@/hooks/useDeliveryQueries';
 import { FarmoraTheme } from '@/theme/farmora';
 
 export default function DeliveryTabsLayout() {
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(8, insets.bottom);
   const dashboardQuery = useDeliveryDashboard();
   const activeBadge =
     (dashboardQuery.data?.summary.newAssignmentsCount ?? 0) +
@@ -19,8 +22,8 @@ export default function DeliveryTabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.white,
           borderTopColor: colors.sageGreen,
-          height: 62,
-          paddingBottom: 8,
+          height: 54 + bottomPadding,
+          paddingBottom: bottomPadding,
           paddingTop: 6,
         },
         tabBarLabelStyle: {

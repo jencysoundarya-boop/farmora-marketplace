@@ -5,6 +5,7 @@ import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { FARMORA_BRAND } from '@farmora/shared';
 import { AppModule } from './app.module.js';
+import { PrismaExceptionFilter } from './common/prisma-exception.filter.js';
 
 function validateProductionEnvironment(): void {
   if (process.env.NODE_ENV !== 'production') {
@@ -20,7 +21,8 @@ function validateProductionEnvironment(): void {
   ];
   for (const key of requiredSecrets) {
     const val = process.env[key]?.trim();
-    if (!val || val.length < 16 || val.includes('replace-with-')) {
+    const minLen = key === 'DATABASE_URL' ? 16 : 32;
+    if (!val || val.length < minLen || val.includes('replace-with-')) {
       throw new Error(
         `Production startup aborted: invalid or missing environment variable ${key}.`,
       );
@@ -28,10 +30,48 @@ function validateProductionEnvironment(): void {
   }
 
   const corsRaw = process.env.CORS_ORIGINS?.trim();
-  if (!corsRaw || corsRaw === '*') {
+  if (!corsRaw) {
     throw new Error(
       'Production startup aborted: CORS_ORIGINS must list explicit allowed HTTPS origins.',
     );
+  }
+  const origins = corsRaw
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  if (
+    origins.length === 0 ||
+    origins.some(
+      (origin) =>
+        origin.includes('*') ||
+        !origin.startsWith('https://') ||
+        /^https:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(origin),
+    )
+  ) {
+    throw new Error(
+      'Production startup aborted: CORS_ORIGINS must contain only explicit non-localhost HTTPS origins without wildcards.',
+    );
+  }
+
+  const storageProvider = (process.env.STORAGE_PROVIDER ?? 'local')
+    .trim()
+    .toLowerCase();
+  if (storageProvider !== 's3') {
+    throw new Error(
+      'Production startup aborted: STORAGE_PROVIDER must be set to "s3" to prevent ephemeral upload loss.',
+    );
+  }
+  for (const key of [
+    'S3_BUCKET',
+    'S3_REGION',
+    'S3_ACCESS_KEY_ID',
+    'S3_SECRET_ACCESS_KEY',
+  ]) {
+    if (!process.env[key]?.trim()) {
+      throw new Error(
+        `Production startup aborted: missing required S3 variable ${key}.`,
+      );
+    }
   }
 }
 
@@ -70,6 +110,7 @@ async function bootstrap() {
   expressApp.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
   app.setGlobalPrefix(FARMORA_BRAND.apiPrefix);
+  app.useGlobalFilters(new PrismaExceptionFilter());
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

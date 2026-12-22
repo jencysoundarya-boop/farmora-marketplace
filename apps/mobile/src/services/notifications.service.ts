@@ -70,7 +70,7 @@ export const mobileNotificationsService = {
               ? Platform.OS
               : 'web',
           deviceName: Device.deviceName ?? undefined,
-          appVersion: Constants.expoConfig?.version ?? '0.1.0',
+          appVersion: Constants.expoConfig?.version ?? '1.0.0',
         },
       });
       return token;
