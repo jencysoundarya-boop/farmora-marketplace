@@ -51,12 +51,17 @@ async function refreshAccessToken(): Promise<string | null> {
       const json = (await response.json()) as ApiResponse<{
         accessToken: string;
         refreshToken: string;
+        expiresIn?: number;
       }>;
       if (!json.data?.accessToken || !json.data?.refreshToken) {
         clearSession();
         return null;
       }
-      setTokens(json.data.accessToken, json.data.refreshToken);
+      setTokens(
+        json.data.accessToken,
+        json.data.refreshToken,
+        json.data.expiresIn,
+      );
       return json.data.accessToken;
     } catch {
       clearSession();

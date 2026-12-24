@@ -18,6 +18,11 @@ import {
   UserRole,
   type ProduceUnit,
 } from '../generated/prisma/enums.js';
+import {
+  paiseToRupeesString,
+  rupeesToPaise,
+} from '@farmora/shared';
+import { CouponsService, type PricedLineItem } from '../coupons/coupons.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { PaymentsService } from '../payments/payments.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -42,6 +47,10 @@ const SAFE_PAYMENT_SELECT = {
   gatewayName: true,
   gatewayOrderId: true,
   gatewayTransactionId: true,
+  transactionRef: true,
+  upiUri: true,
+  expiresAt: true,
+  verifiedAt: true,
   refundAmountInr: true,
   gatewayRefundId: true,
   failureReason: true,
@@ -86,6 +95,7 @@ export class OrdersService {
     private readonly paymentsService: PaymentsService,
     @Optional() private readonly notifications?: NotificationsService,
     @Optional() private readonly realtime?: RealtimeService,
+    @Optional() private readonly couponsService?: CouponsService,
   ) {}
 
   async listOrders(
@@ -385,7 +395,7 @@ export class OrdersService {
     const paymentMethod = dto.paymentMethod ?? PaymentMethod.COD;
     if (!this.paymentsService.isMethodEnabled(paymentMethod)) {
       throw new BadRequestException(
-        'Only Cash on Delivery (COD) is currently supported.',
+        `Payment method ${paymentMethod} is not currently enabled.`,
       );
     }
 
@@ -449,10 +459,15 @@ export class OrdersService {
       const produceIds = Array.from(mergedQuantities.keys());
       const produceRows = await tx.produceItem.findMany({
         where: { id: { in: produceIds } },
+        include: {
+          quantityOptions: { where: { isEnabled: true } },
+        },
       });
       const produceMap = new Map(produceRows.map((row) => [row.id, row]));
 
       let subtotal = ZERO_DECIMAL;
+      let productDiscountTotalPaise = 0;
+      const pricedCouponItems: PricedLineItem[] = [];
       const stockReservations: Array<{
         produceItemId: string;
         farmerId: string;
@@ -490,6 +505,12 @@ export class OrdersService {
           );
         }
 
+        if (produce.maxOrderQty && requestedQty.gt(produce.maxOrderQty)) {
+          throw new BadRequestException(
+            `Maximum order quantity for ${produce.name} is ${produce.maxOrderQty.toString()} ${produce.unit}.`,
+          );
+        }
+
         const updated = await tx.produceItem.updateMany({
           where: {
             id: produce.id,
@@ -508,13 +529,44 @@ export class OrdersService {
           );
         }
 
-        const discountPct = new Prisma.Decimal(produce.discountPercent ?? 0);
-        const unitPrice = new Prisma.Decimal(produce.priceInr)
-          .mul(new Prisma.Decimal(100).sub(discountPct))
-          .div(100)
-          .toDecimalPlaces(2);
-        const lineTotal = unitPrice.mul(requestedQty).toDecimalPlaces(2);
+        const discountPct = Number(produce.discountPercent ?? 0);
+        const qtyNum = Number(requestedQty);
+        const matchedOpt = produce.quantityOptions.find(
+          (o) =>
+            Math.abs(Number(o.quantityInBaseUnits) - qtyNum) < 0.001 &&
+            o.customPriceInr !== null &&
+            Number(o.customPriceInr) > 0,
+        );
+        const baseUnitPaise = rupeesToPaise(produce.priceInr);
+        const lineMrpPaise = matchedOpt
+          ? rupeesToPaise(matchedOpt.customPriceInr)
+          : Math.round(baseUnitPaise * qtyNum);
+        const lineEffectivePaise = Math.round(
+          (lineMrpPaise * (100 - Math.max(0, Math.min(100, discountPct)))) / 100,
+        );
+        const lineProductDiscountPaise = Math.max(
+          0,
+          lineMrpPaise - lineEffectivePaise,
+        );
+        productDiscountTotalPaise += lineProductDiscountPaise;
+
+        const lineTotal = new Prisma.Decimal(
+          paiseToRupeesString(lineEffectivePaise),
+        );
+        const unitPrice = lineTotal.div(requestedQty).toDecimalPlaces(2);
         subtotal = subtotal.add(lineTotal).toDecimalPlaces(2);
+
+        pricedCouponItems.push({
+          produceItemId: produce.id,
+          category: produce.category,
+          quantity: qtyNum,
+          baseUnitPricePaise: baseUnitPaise,
+          effectiveUnitPricePaise:
+            qtyNum > 0 ? Math.round(lineEffectivePaise / qtyNum) : baseUnitPaise,
+          lineMrpPaise,
+          lineEffectivePaise,
+          productDiscountPaise: lineProductDiscountPaise,
+        });
 
         const refreshed = await tx.produceItem.findUniqueOrThrow({
           where: { id: produce.id },
@@ -561,9 +613,49 @@ export class OrdersService {
       }
 
       const orderNumber = generateOrderNumber('FRM');
-      const discountInr = ZERO_DECIMAL;
+      let deliveryFeePaise = rupeesToPaise(DEFAULT_DELIVERY_FEE_INR);
+      let couponDiscountPaise = 0;
+      let freeDeliveryApplied = false;
+      let appliedCouponId: string | null = null;
+      let appliedCouponCode: string | null = null;
+      let appliedCouponSnapshot: Prisma.InputJsonValue | undefined;
+
+      if (dto.couponCode?.trim()) {
+        if (!this.couponsService) {
+          throw new BadRequestException('Coupon system is currently unavailable.');
+        }
+        const evalRes = await this.couponsService.evaluateCoupon({
+          code: dto.couponCode,
+          customerId,
+          items: pricedCouponItems,
+          deliveryFeePaise,
+          db: tx,
+        });
+        if (!evalRes.eligible || !evalRes.couponId) {
+          throw new BadRequestException(
+            evalRes.reason || 'Coupon is not valid for this order.',
+          );
+        }
+        couponDiscountPaise = evalRes.couponDiscountPaise;
+        deliveryFeePaise = evalRes.deliveryFeePaise;
+        freeDeliveryApplied = evalRes.freeDeliveryApplied;
+        appliedCouponId = evalRes.couponId;
+        appliedCouponCode = evalRes.code;
+        appliedCouponSnapshot = evalRes.snapshot;
+      }
+
+      const finalDeliveryFee = new Prisma.Decimal(
+        paiseToRupeesString(deliveryFeePaise),
+      );
+      const couponDiscountInr = new Prisma.Decimal(
+        paiseToRupeesString(couponDiscountPaise),
+      );
+      const productDiscountInr = new Prisma.Decimal(
+        paiseToRupeesString(productDiscountTotalPaise),
+      );
+      const discountInr = couponDiscountInr;
       const total = subtotal
-        .add(DEFAULT_DELIVERY_FEE_INR)
+        .add(finalDeliveryFee)
         .sub(discountInr)
         .toDecimalPlaces(2);
 
@@ -586,13 +678,30 @@ export class OrdersService {
             ? { shippingLongitude: address.longitude }
             : {}),
           subtotalInr: subtotal,
-          deliveryFeeInr: DEFAULT_DELIVERY_FEE_INR,
+          deliveryFeeInr: finalDeliveryFee,
           discountInr,
+          productDiscountInr,
+          couponDiscountInr,
+          freeDeliveryApplied,
+          ...(appliedCouponId ? { couponId: appliedCouponId } : {}),
+          ...(appliedCouponCode ? { couponCode: appliedCouponCode } : {}),
+          ...(appliedCouponSnapshot ? { couponSnapshot: appliedCouponSnapshot } : {}),
           totalInr: total,
           ...(effectiveKey ? { idempotencyKey: effectiveKey } : {}),
           notes: dto.notes?.trim(),
         },
       });
+
+      if (appliedCouponId && this.couponsService) {
+        await this.couponsService.consumeCouponInTransaction({
+          tx,
+          couponId: appliedCouponId,
+          orderId: createdOrder.id,
+          customerId,
+          discountAmountPaise: couponDiscountPaise,
+          orderSubtotalPaise: rupeesToPaise(subtotal),
+        });
+      }
 
       await tx.orderStatusHistory.create({
         data: {
@@ -659,7 +768,8 @@ export class OrdersService {
           method: paymentMethod,
           status: PaymentStatus.PENDING,
           amountInr: total,
-          gatewayName: 'CASH_ON_DELIVERY',
+          gatewayName:
+            paymentMethod === PaymentMethod.UPI ? 'UPI_QR' : 'CASH_ON_DELIVERY',
         },
       });
 
@@ -670,7 +780,10 @@ export class OrdersService {
           toStatus: PaymentStatus.PENDING,
           source: 'ORDER_CREATE',
           actorId: customerId,
-          reason: 'Cash on Delivery selected',
+          reason:
+            paymentMethod === PaymentMethod.UPI
+              ? 'UPI QR Code payment selected'
+              : 'Cash on Delivery selected',
         },
       });
 
@@ -684,7 +797,7 @@ export class OrdersService {
         await this.notifications.emitToAdmins(
           {
             eventType: 'ADMIN_NEW_ORDER',
-            title: `New COD Order ${orderNumber}`,
+            title: `New ${paymentMethod} Order ${orderNumber}`,
             message: `Customer order ${orderNumber} placed for ₹${total.toFixed(2)} across ${farmerGroups.size} farm(s).`,
             referenceType: 'Order',
             referenceId: createdOrder.id,
@@ -951,6 +1064,14 @@ export class OrdersService {
             }
           }
         }
+      }
+
+      if (this.couponsService) {
+        await this.couponsService.restoreCouponForCancelledOrder(
+          tx,
+          order.id,
+          reason,
+        );
       }
 
       if (

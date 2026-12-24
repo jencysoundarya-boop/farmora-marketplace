@@ -1,13 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --farmora-forest-green: #234F35;
-  --farmora-primary-green: #477B50;
-  --farmora-sage-green: #DCE8D5;
-  --farmora-cream: #F8F8F1;
-  --farmora-light-bg: #EFF3ED;
-  --farmora-dark-text: #243329;
-  --farmora-accent-gold: #E9B95B;
+  --farmora-forest-green: #0C831F;
+  --farmora-primary-green: #0C831F;
+  --farmora-sage-green: #E8F5E9;
+  --farmora-cream: #FFFFFF;
+  --farmora-light-bg: #F5F5F5;
+  --farmora-dark-text: #212121;
+  --farmora-secondary-text: #757575;
+  --farmora-border: #E5E5E5;
+  --farmora-accent-gold: #F8CB46;
+  --farmora-warning-bg: #FFF3CD;
+  --farmora-error-red: #D93025;
+  --farmora-disabled: #BDBDBD;
   --farmora-white: #FFFFFF;
 }
 
@@ -19,6 +24,10 @@
   --color-light-bg: var(--farmora-light-bg);
   --color-dark-text: var(--farmora-dark-text);
   --color-accent-gold: var(--farmora-accent-gold);
+  --color-border-grey: var(--farmora-border);
+  --color-error-red: var(--farmora-error-red);
+  --color-warning-yellow: var(--farmora-warning-bg);
+  --color-secondary-text: var(--farmora-secondary-text);
   --color-white: var(--farmora-white);
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;

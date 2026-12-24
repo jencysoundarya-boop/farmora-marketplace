@@ -1,26 +1,40 @@
 export const FARMORA_COLORS = {
-  forestGreen: '#234F35',
-  primaryGreen: '#477B50',
-  sageGreen: '#DCE8D5',
-  cream: '#F8F8F1',
-  lightBackground: '#EFF3ED',
-  darkText: '#243329',
-  accentGold: '#E9B95B',
+  // New Blinkit-inspired FARMORA Global Palette (exact tokens)
+  primaryYellow: '#F8CB46',
+  primaryGreen: '#0C831F',
   white: '#FFFFFF',
+  darkCharcoal: '#212121',
+  lightGrey: '#F5F5F5',
+  softGreen: '#E8F5E9',
+  secondaryText: '#757575',
+  borderGrey: '#E5E5E5',
+  errorRed: '#D93025',
+  warningYellow: '#FFF3CD',
+  disabledGrey: '#BDBDBD',
 
-  // Semantic aliases derived strictly from the FARMORA palette
+  // Backward-compatible keys mapped cleanly to the new global palette
+  forestGreen: '#0C831F',
+  sageGreen: '#E8F5E9',
+  cream: '#FFFFFF',
+  lightBackground: '#F5F5F5',
+  darkText: '#212121',
+  accentGold: '#F8CB46',
+
+  // Semantic aliases derived strictly from the FARMORA global palette
   surface: '#FFFFFF',
-  surfaceMuted: '#F8F8F1',
-  canvas: '#EFF3ED',
-  border: '#DCE8D5',
-  textPrimary: '#243329',
-  textSecondary: '#477B50',
+  surfaceMuted: '#F5F5F5',
+  canvas: '#F5F5F5',
+  border: '#E5E5E5',
+  textPrimary: '#212121',
+  textSecondary: '#757575',
   textOnPrimary: '#FFFFFF',
-  textOnDark: '#F8F8F1',
-  highlight: '#E9B95B',
-  success: '#477B50',
-  warning: '#E9B95B',
-  danger: '#B84A39',
+  textOnYellow: '#212121',
+  textOnDark: '#FFFFFF',
+  highlight: '#F8CB46',
+  success: '#0C831F',
+  warning: '#F8CB46',
+  danger: '#D93025',
+  disabled: '#BDBDBD',
 } as const;
 
 export const FARMORA_SPACING = {

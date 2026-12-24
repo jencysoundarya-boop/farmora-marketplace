@@ -81,10 +81,12 @@ export function useCartMutations() {
     mutationFn: ({
       produceItemId,
       quantity,
+      selectedLabel,
     }: {
       produceItemId: string;
       quantity: number;
-    }) => cartService.addToCart(produceItemId, quantity),
+      selectedLabel?: string;
+    }) => cartService.addToCart(produceItemId, quantity, selectedLabel),
     onSuccess: (data) => {
       queryClient.setQueryData(QUERY_KEYS.cart, data);
     },

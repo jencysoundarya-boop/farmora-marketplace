@@ -9,10 +9,15 @@ export const cartService = {
   async addToCart(
     produceItemId: string,
     quantity: number,
+    selectedLabel?: string,
   ): Promise<CartResponse> {
     return apiRequest<CartResponse>('/cart/items', {
       method: 'POST',
-      body: { produceItemId, quantity },
+      body: {
+        produceItemId,
+        quantity,
+        ...(selectedLabel ? { selectedLabel } : {}),
+      },
     });
   },
 

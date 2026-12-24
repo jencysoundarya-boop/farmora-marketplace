@@ -148,7 +148,7 @@ export function DeliveryDashboardScreen() {
               value={data.partner.isAvailable}
               disabled={setAvailability.isPending}
               onValueChange={(val) => void handleToggleOnline(val)}
-              trackColor={{ false: '#6C8476', true: colors.accentGold }}
+              trackColor={{ false: '#BDBDBD', true: colors.accentGold }}
               thumbColor={colors.white}
             />
           </View>
@@ -193,7 +193,7 @@ export function DeliveryDashboardScreen() {
                 >
                   Admin Verification Required
                 </Text>
-                <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                   Upload your driving licence and address in the Partner tab. An administrator must approve your account before you receive assignments.
                 </Text>
               </FarmoraCard>
@@ -201,7 +201,7 @@ export function DeliveryDashboardScreen() {
 
             <FarmoraCard variant="cream" style={{ gap: spacing.sm }}>
               <View style={styles.rowBetween}>
-                <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                   Delivery Fee Earnings (Daily / Monthly)
                 </Text>
                 {data.unreadNotificationsCount > 0 ? (
@@ -215,7 +215,7 @@ export function DeliveryDashboardScreen() {
               </View>
               <View style={{ flexDirection: 'row', gap: 16 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#5B6E61', fontSize: 11 }}>Today</Text>
+                  <Text style={{ color: '#757575', fontSize: 11 }}>Today</Text>
                   <Text
                     style={{
                       color: colors.forestGreen,
@@ -227,7 +227,7 @@ export function DeliveryDashboardScreen() {
                   </Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#5B6E61', fontSize: 11 }}>This Month</Text>
+                  <Text style={{ color: '#757575', fontSize: 11 }}>This Month</Text>
                   <Text
                     style={{
                       color: colors.forestGreen,
@@ -279,7 +279,7 @@ export function DeliveryDashboardScreen() {
 
               {data.activeDeliveries.length === 0 ? (
                 <FarmoraCard>
-                  <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.sm }}>
+                  <Text style={{ color: '#757575', fontSize: typography.fontSize.sm }}>
                     No active delivery assignments right now.
                   </Text>
                 </FarmoraCard>
@@ -308,7 +308,7 @@ export function DeliveryDashboardScreen() {
                           </Text>
                           <FarmoraBadge label={meta.label} tone={meta.tone} />
                         </View>
-                        <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                        <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                           {del.pickupStops.length} farm stop(s) → {del.order.shippingCity},{' '}
                           {del.order.shippingState}
                         </Text>
@@ -341,7 +341,7 @@ export function DeliveryDashboardScreen() {
 
                 {!availableQuery.data || availableQuery.data.length === 0 ? (
                   <FarmoraCard>
-                    <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.sm }}>
+                    <Text style={{ color: '#757575', fontSize: typography.fontSize.sm }}>
                       No unclaimed packed farm orders in queue right now.
                     </Text>
                   </FarmoraCard>
@@ -362,7 +362,7 @@ export function DeliveryDashboardScreen() {
                           tone="gold"
                         />
                       </View>
-                      <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                      <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                         {ord.farmerOrders.length} farm pickup(s) → {ord.shippingCity},{' '}
                         {ord.shippingState} · COD {formatInr(ord.totalInr)}
                       </Text>
@@ -387,7 +387,7 @@ function KpiTile({ label, value }: { label: string; value: string }) {
   const { colors, typography } = FarmoraTheme;
   return (
     <FarmoraCard style={styles.kpiTile}>
-      <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+      <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
         {label}
       </Text>
       <Text

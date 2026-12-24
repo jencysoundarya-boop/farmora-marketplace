@@ -17,19 +17,19 @@ export function FarmoraCard({
 
   const backgroundColor =
     variant === 'cream'
-      ? colors.cream
+      ? colors.white
       : variant === 'forest'
-        ? colors.forestGreen
+        ? colors.primaryGreen
         : colors.white;
 
   const borderColor =
-    variant === 'forest' ? colors.forestGreen : colors.sageGreen;
+    variant === 'forest' ? colors.primaryGreen : colors.border;
 
   return (
     <View
       style={[
         styles.card,
-        shadows.card,
+        variant !== 'forest' ? shadows.card : undefined,
         {
           backgroundColor,
           borderColor,

@@ -8,6 +8,14 @@ export interface PaymentMethodDescriptor {
   enabled: boolean;
 }
 
+export interface UpiPaymentSession {
+  payment: PaymentRecord;
+  orderNumber: string;
+  orderStatus: string;
+  merchantVpa: string | null;
+  merchantName: string;
+}
+
 export const paymentsService = {
   async getSupportedMethods(): Promise<PaymentMethodDescriptor[]> {
     return apiRequest<PaymentMethodDescriptor[]>('/payments/methods', {
@@ -17,5 +25,16 @@ export const paymentsService = {
 
   async getOrderPayments(orderId: string): Promise<PaymentRecord[]> {
     return apiRequest<PaymentRecord[]>(`/payments/orders/${orderId}`);
+  },
+
+  async initiateUpiPayment(orderId: string): Promise<UpiPaymentSession> {
+    return apiRequest<UpiPaymentSession>('/payments/upi/initiate', {
+      method: 'POST',
+      body: { orderId },
+    });
+  },
+
+  async getUpiPaymentStatus(paymentId: string): Promise<UpiPaymentSession> {
+    return apiRequest<UpiPaymentSession>(`/payments/upi/${paymentId}/status`);
   },
 };

@@ -39,6 +39,7 @@ export type CartItemMinAggregateOutputType = {
   customerId: string | null
   produceItemId: string | null
   quantity: runtime.Decimal | null
+  selectedLabel: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -48,6 +49,7 @@ export type CartItemMaxAggregateOutputType = {
   customerId: string | null
   produceItemId: string | null
   quantity: runtime.Decimal | null
+  selectedLabel: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -57,6 +59,7 @@ export type CartItemCountAggregateOutputType = {
   customerId: number
   produceItemId: number
   quantity: number
+  selectedLabel: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -76,6 +79,7 @@ export type CartItemMinAggregateInputType = {
   customerId?: true
   produceItemId?: true
   quantity?: true
+  selectedLabel?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -85,6 +89,7 @@ export type CartItemMaxAggregateInputType = {
   customerId?: true
   produceItemId?: true
   quantity?: true
+  selectedLabel?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -94,6 +99,7 @@ export type CartItemCountAggregateInputType = {
   customerId?: true
   produceItemId?: true
   quantity?: true
+  selectedLabel?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -190,6 +196,7 @@ export type CartItemGroupByOutputType = {
   customerId: string
   produceItemId: string
   quantity: runtime.Decimal
+  selectedLabel: string | null
   createdAt: Date
   updatedAt: Date
   _count: CartItemCountAggregateOutputType | null
@@ -222,6 +229,7 @@ export type CartItemWhereInput = {
   customerId?: Prisma.StringFilter<"CartItem"> | string
   produceItemId?: Prisma.StringFilter<"CartItem"> | string
   quantity?: Prisma.DecimalFilter<"CartItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.StringNullableFilter<"CartItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CartItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CartItem"> | Date | string
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -233,6 +241,7 @@ export type CartItemOrderByWithRelationInput = {
   customerId?: Prisma.SortOrder
   produceItemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  selectedLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customer?: Prisma.UserOrderByWithRelationInput
@@ -248,6 +257,7 @@ export type CartItemWhereUniqueInput = Prisma.AtLeast<{
   customerId?: Prisma.StringFilter<"CartItem"> | string
   produceItemId?: Prisma.StringFilter<"CartItem"> | string
   quantity?: Prisma.DecimalFilter<"CartItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.StringNullableFilter<"CartItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CartItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CartItem"> | Date | string
   customer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -259,6 +269,7 @@ export type CartItemOrderByWithAggregationInput = {
   customerId?: Prisma.SortOrder
   produceItemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  selectedLabel?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CartItemCountOrderByAggregateInput
@@ -276,6 +287,7 @@ export type CartItemScalarWhereWithAggregatesInput = {
   customerId?: Prisma.StringWithAggregatesFilter<"CartItem"> | string
   produceItemId?: Prisma.StringWithAggregatesFilter<"CartItem"> | string
   quantity?: Prisma.DecimalWithAggregatesFilter<"CartItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.StringNullableWithAggregatesFilter<"CartItem"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CartItem"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CartItem"> | Date | string
 }
@@ -283,6 +295,7 @@ export type CartItemScalarWhereWithAggregatesInput = {
 export type CartItemCreateInput = {
   id?: string
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutCartItemsInput
@@ -294,6 +307,7 @@ export type CartItemUncheckedCreateInput = {
   customerId: string
   produceItemId: string
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -301,6 +315,7 @@ export type CartItemUncheckedCreateInput = {
 export type CartItemUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutCartItemsNestedInput
@@ -312,6 +327,7 @@ export type CartItemUncheckedUpdateInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   produceItemId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -321,6 +337,7 @@ export type CartItemCreateManyInput = {
   customerId: string
   produceItemId: string
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -328,6 +345,7 @@ export type CartItemCreateManyInput = {
 export type CartItemUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -337,6 +355,7 @@ export type CartItemUncheckedUpdateManyInput = {
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   produceItemId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -361,6 +380,7 @@ export type CartItemCountOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   produceItemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  selectedLabel?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -374,6 +394,7 @@ export type CartItemMaxOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   produceItemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  selectedLabel?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -383,6 +404,7 @@ export type CartItemMinOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   produceItemId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
+  selectedLabel?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -478,6 +500,7 @@ export type CartItemUncheckedUpdateManyWithoutProduceItemNestedInput = {
 export type CartItemCreateWithoutCustomerInput = {
   id?: string
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   produceItem: Prisma.ProduceItemCreateNestedOneWithoutCartItemsInput
@@ -487,6 +510,7 @@ export type CartItemUncheckedCreateWithoutCustomerInput = {
   id?: string
   produceItemId: string
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -525,6 +549,7 @@ export type CartItemScalarWhereInput = {
   customerId?: Prisma.StringFilter<"CartItem"> | string
   produceItemId?: Prisma.StringFilter<"CartItem"> | string
   quantity?: Prisma.DecimalFilter<"CartItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.StringNullableFilter<"CartItem"> | string | null
   createdAt?: Prisma.DateTimeFilter<"CartItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CartItem"> | Date | string
 }
@@ -532,6 +557,7 @@ export type CartItemScalarWhereInput = {
 export type CartItemCreateWithoutProduceItemInput = {
   id?: string
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.UserCreateNestedOneWithoutCartItemsInput
@@ -541,6 +567,7 @@ export type CartItemUncheckedCreateWithoutProduceItemInput = {
   id?: string
   customerId: string
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -575,6 +602,7 @@ export type CartItemCreateManyCustomerInput = {
   id?: string
   produceItemId: string
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -582,6 +610,7 @@ export type CartItemCreateManyCustomerInput = {
 export type CartItemUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   produceItem?: Prisma.ProduceItemUpdateOneRequiredWithoutCartItemsNestedInput
@@ -591,6 +620,7 @@ export type CartItemUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   produceItemId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -599,6 +629,7 @@ export type CartItemUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   produceItemId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -607,6 +638,7 @@ export type CartItemCreateManyProduceItemInput = {
   id?: string
   customerId: string
   quantity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -614,6 +646,7 @@ export type CartItemCreateManyProduceItemInput = {
 export type CartItemUpdateWithoutProduceItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.UserUpdateOneRequiredWithoutCartItemsNestedInput
@@ -623,6 +656,7 @@ export type CartItemUncheckedUpdateWithoutProduceItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -631,6 +665,7 @@ export type CartItemUncheckedUpdateManyWithoutProduceItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   quantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  selectedLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -642,6 +677,7 @@ export type CartItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   customerId?: boolean
   produceItemId?: boolean
   quantity?: boolean
+  selectedLabel?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -653,6 +689,7 @@ export type CartItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   customerId?: boolean
   produceItemId?: boolean
   quantity?: boolean
+  selectedLabel?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -664,6 +701,7 @@ export type CartItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   customerId?: boolean
   produceItemId?: boolean
   quantity?: boolean
+  selectedLabel?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -675,11 +713,12 @@ export type CartItemSelectScalar = {
   customerId?: boolean
   produceItemId?: boolean
   quantity?: boolean
+  selectedLabel?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CartItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "produceItemId" | "quantity" | "createdAt" | "updatedAt", ExtArgs["result"]["cartItem"]>
+export type CartItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "produceItemId" | "quantity" | "selectedLabel" | "createdAt" | "updatedAt", ExtArgs["result"]["cartItem"]>
 export type CartItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   produceItem?: boolean | Prisma.ProduceItemDefaultArgs<ExtArgs>
@@ -704,6 +743,7 @@ export type $CartItemPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     customerId: string
     produceItemId: string
     quantity: runtime.Decimal
+    selectedLabel: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["cartItem"]>
@@ -1135,6 +1175,7 @@ export interface CartItemFieldRefs {
   readonly customerId: Prisma.FieldRef<"CartItem", 'String'>
   readonly produceItemId: Prisma.FieldRef<"CartItem", 'String'>
   readonly quantity: Prisma.FieldRef<"CartItem", 'Decimal'>
+  readonly selectedLabel: Prisma.FieldRef<"CartItem", 'String'>
   readonly createdAt: Prisma.FieldRef<"CartItem", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CartItem", 'DateTime'>
 }

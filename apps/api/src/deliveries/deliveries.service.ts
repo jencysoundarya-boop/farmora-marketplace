@@ -345,18 +345,31 @@ export class DeliveriesService {
     const assignment = await this.prisma.deliveryAssignment.findUnique({
       where: { id: assignmentId },
       include: {
-        deliveryPartner: { select: { id: true, userId: true } },
+        deliveryPartner: {
+          select: {
+            id: true,
+            userId: true,
+            vehicleType: true,
+            vehicleNumber: true,
+            user: { select: { fullName: true, phone: true } },
+          },
+        },
         order: {
           select: {
             id: true,
             orderNumber: true,
+            status: true,
             customerId: true,
+            shippingLabel: true,
+            shippingRecipientName: true,
             shippingStreet: true,
             shippingCity: true,
             shippingState: true,
             shippingPostalCode: true,
             shippingLatitude: true,
             shippingLongitude: true,
+            customer: { select: { fullName: true } },
+            address: { select: { latitude: true, longitude: true } },
           },
         },
         pickupStops: {
@@ -412,43 +425,95 @@ export class DeliveriesService {
       };
     });
 
+    const destLat =
+      assignment.order.shippingLatitude !== null
+        ? Number(assignment.order.shippingLatitude)
+        : assignment.order.address?.latitude !== null &&
+            assignment.order.address?.latitude !== undefined
+          ? Number(assignment.order.address.latitude)
+          : null;
+    const destLng =
+      assignment.order.shippingLongitude !== null
+        ? Number(assignment.order.shippingLongitude)
+        : assignment.order.address?.longitude !== null &&
+            assignment.order.address?.longitude !== undefined
+          ? Number(assignment.order.address.longitude)
+          : null;
+    const customerName =
+      assignment.order.shippingRecipientName ??
+      assignment.order.customer?.fullName ??
+      'Customer';
+    const destAddress = `${assignment.order.shippingStreet}, ${assignment.order.shippingCity}, ${assignment.order.shippingState} - ${assignment.order.shippingPostalCode}`;
+    const destinationDirectionsUrl =
+      destLat !== null && destLng !== null
+        ? `https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}&travelmode=driving`
+        : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destAddress)}&travelmode=driving`;
+
     const destination = {
-      label: `Customer (${assignment.order.orderNumber})`,
-      address: `${assignment.order.shippingStreet}, ${assignment.order.shippingCity}, ${assignment.order.shippingState} - ${assignment.order.shippingPostalCode}`,
-      latitude:
-        assignment.order.shippingLatitude !== null
-          ? Number(assignment.order.shippingLatitude)
-          : null,
-      longitude:
-        assignment.order.shippingLongitude !== null
-          ? Number(assignment.order.shippingLongitude)
-          : null,
+      label: 'Your Delivery Location',
+      customerName,
+      addressLabel: assignment.order.shippingLabel,
+      address: destAddress,
+      latitude: destLat,
+      longitude: destLng,
+      directionsUrl: destinationDirectionsUrl,
     };
 
-    const routeEstimate = this.maps
-      ? await this.maps.calculateRoute(stops, destination)
-      : {
-          provider: 'haversine',
-          distanceKm: null,
-          estimatedMinutes: Math.max(15, stops.length * 15),
-          directionsUrl: null,
-          waypoints: [...stops, destination],
-        };
-
     // Privacy invariant: NEVER expose partner live coordinates after delivery completion/failure/cancellation
+    const isTerminal =
+      assignment.status === DeliveryStatus.DELIVERED ||
+      assignment.status === DeliveryStatus.FAILED ||
+      assignment.status === DeliveryStatus.CANCELLED ||
+      assignment.order.status === OrderStatus.DELIVERED ||
+      assignment.order.status === OrderStatus.CANCELLED;
+
     const isLiveActive =
-      assignment.status !== DeliveryStatus.DELIVERED &&
-      assignment.status !== DeliveryStatus.FAILED &&
-      assignment.status !== DeliveryStatus.CANCELLED &&
+      !isTerminal &&
       assignment.partnerLocationConsent &&
       assignment.partnerLat !== null &&
       assignment.partnerLng !== null;
+
+    // Route dynamically starts from live partner GPS when active, then remaining unpicked farms, then customer
+    const remainingStops = isLiveActive
+      ? [
+          {
+            label: assignment.deliveryPartner.user.fullName,
+            address: `${Number(assignment.partnerLat)},${Number(assignment.partnerLng)}`,
+            latitude: Number(assignment.partnerLat),
+            longitude: Number(assignment.partnerLng),
+          },
+          ...stops.filter(
+            (s) =>
+              s.status !== PickupStopStatus.PICKED_UP &&
+              s.status !== PickupStopStatus.SKIPPED,
+          ),
+        ]
+      : stops;
+
+    const routeEstimate = this.maps
+      ? await this.maps.calculateRoute(remainingStops, destination)
+      : {
+          provider: 'haversine',
+          distanceKm: null,
+          estimatedMinutes: Math.max(15, remainingStops.length * 15),
+          directionsUrl: null,
+          waypoints: [...remainingStops, destination],
+          routePolyline: [],
+        };
 
     return {
       assignmentId: assignment.id,
       orderId: assignment.order.id,
       orderNumber: assignment.order.orderNumber,
+      orderStatus: assignment.order.status,
       deliveryStatus: assignment.status,
+      isLiveTrackingActive: !isTerminal,
+      partner: {
+        name: assignment.deliveryPartner.user.fullName,
+        phone: assignment.deliveryPartner.user.phone,
+        vehicleType: assignment.deliveryPartner.vehicleType,
+        vehicleNumber: assignment.deliveryPartner.vehicleNumber,
+      },
       stops,
       destination,
       route: routeEstimate,

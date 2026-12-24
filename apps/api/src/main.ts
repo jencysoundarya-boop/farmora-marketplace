@@ -100,13 +100,20 @@ async function bootstrap() {
   validateProductionEnvironment();
 
   const logger = new Logger('Bootstrap');
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { rawBody: true });
   const expressApp = app.getHttpAdapter().getInstance() as express.Express;
 
   expressApp.disable('x-powered-by');
   expressApp.set('trust proxy', 1);
   expressApp.use(applySecurityHeaders);
-  expressApp.use(express.json({ limit: '1mb' }));
+  expressApp.use(
+    express.json({
+      limit: '1mb',
+      verify: (req, _res, buf) => {
+        (req as Request & { rawBody?: Buffer }).rawBody = buf;
+      },
+    }),
+  );
   expressApp.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
   app.setGlobalPrefix(FARMORA_BRAND.apiPrefix);

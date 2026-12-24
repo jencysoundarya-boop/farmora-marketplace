@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Linking,
@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DeliveryTrackingMap } from '@/components/marketplace/DeliveryTrackingMap';
 import { FarmoraBadge } from '@/components/ui/FarmoraBadge';
 import { FarmoraButton } from '@/components/ui/FarmoraButton';
 import { FarmoraCard } from '@/components/ui/FarmoraCard';
@@ -58,9 +59,44 @@ export function DeliveryDetailScreen() {
   const [uploadingProof, setUploadingProof] = useState(false);
   const [showFailBox, setShowFailBox] = useState(false);
   const [failReason, setFailReason] = useState('');
+  const [liveSharing, setLiveSharing] = useState(false);
+  const [lastGpsSentAt, setLastGpsSentAt] = useState<string | null>(null);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+  const locationSubRef = useRef<Location.LocationSubscription | null>(null);
 
   const { colors, spacing, typography } = FarmoraTheme;
   const del = detailQuery.data;
+
+  const isTerminalDelivery = Boolean(
+    del &&
+      (del.status === 'DELIVERED' ||
+        del.status === 'FAILED' ||
+        del.status === 'CANCELLED'),
+  );
+
+  const stopLiveGpsSharing = useCallback(() => {
+    if (locationSubRef.current) {
+      locationSubRef.current.remove();
+      locationSubRef.current = null;
+    }
+    setLiveSharing(false);
+  }, []);
+
+  // Automatically stop GPS updates when delivery ends or screen unmounts
+  useEffect(() => {
+    if (isTerminalDelivery) {
+      stopLiveGpsSharing();
+    }
+  }, [isTerminalDelivery, stopLiveGpsSharing]);
+
+  useEffect(() => {
+    return () => {
+      if (locationSubRef.current) {
+        locationSubRef.current.remove();
+        locationSubRef.current = null;
+      }
+    };
+  }, []);
 
   const allStopsCollected = Boolean(
     del &&
@@ -193,17 +229,22 @@ export function DeliveryDetailScreen() {
       return;
     }
 
-    const expectedCod = Number(del.order.totalInr);
+    const latestPayment = del.order.payments[del.order.payments.length - 1];
+    const isCodOrder = !latestPayment || latestPayment.method === 'COD';
+    const expectedCod = isCodOrder ? Number(del.order.totalInr) : 0;
     try {
       await completeDelivery.mutateAsync({
         id: del.id,
         otp: otpInput.trim(),
-        codCollectedAmountInr: expectedCod,
+        ...(isCodOrder ? { codCollectedAmountInr: expectedCod } : {}),
         ...(proofUrl ? { proofImageUrl: proofUrl } : {}),
       });
+      stopLiveGpsSharing();
       Alert.alert(
         'Delivery Completed',
-        `OTP verified & COD ${formatInr(expectedCod)} recorded.`,
+        isCodOrder
+          ? `OTP verified & COD ${formatInr(expectedCod)} recorded. Live GPS stopped.`
+          : 'OTP verified & prepaid UPI order completed. Live GPS stopped.',
       );
     } catch (err) {
       Alert.alert(
@@ -235,35 +276,70 @@ export function DeliveryDetailScreen() {
     }
   };
 
-  const handleShareLiveLocation = async () => {
+  const handleToggleLiveLocation = async () => {
     if (!del) return;
+    if (liveSharing) {
+      stopLiveGpsSharing();
+      return;
+    }
+    setGpsError(null);
     try {
+      const servicesEnabled = await Location.hasServicesEnabledAsync();
+      if (!servicesEnabled) {
+        setGpsError('Device GPS is turned off. Please enable location services.');
+        return;
+      }
       const perm = await Location.requestForegroundPermissionsAsync();
       if (perm.status !== 'granted') {
-        Alert.alert(
-          'Location Permission Needed',
-          'Grant foreground location access to share live delivery ETA.',
+        setGpsError(
+          'Location permission denied. Enable it in Android Settings to share live ETA.',
         );
         return;
       }
-      const pos = await Location.getCurrentPositionAsync({
+
+      const sendCoords = async (latitude: number, longitude: number) => {
+        try {
+          await updateLocation.mutateAsync({
+            id: del.id,
+            latitude,
+            longitude,
+            consent: true,
+          });
+          setLastGpsSentAt(new Date().toLocaleTimeString('en-IN'));
+          setGpsError(null);
+        } catch (err) {
+          setGpsError(
+            err instanceof ApiError
+              ? `Network sync error: ${err.message}`
+              : 'Network disconnected while syncing live GPS.',
+          );
+        }
+      };
+
+      const initial = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.Balanced,
       });
-      await updateLocation.mutateAsync({
-        id: del.id,
-        latitude: pos.coords.latitude,
-        longitude: pos.coords.longitude,
-        consent: true,
-      });
-      Alert.alert(
-        'Location Shared',
-        'Live delivery coordinates shared with explicit consent while this trip is active.',
+      await sendCoords(initial.coords.latitude, initial.coords.longitude);
+
+      const sub = await Location.watchPositionAsync(
+        {
+          accuracy: Location.Accuracy.Balanced,
+          timeInterval: 6000,
+          distanceInterval: 10,
+        },
+        (pos) => {
+          void sendCoords(pos.coords.latitude, pos.coords.longitude);
+        },
       );
+      locationSubRef.current = sub;
+      setLiveSharing(true);
     } catch (err) {
-      Alert.alert(
-        'Location Update Failed',
-        err instanceof ApiError ? err.message : 'Unable to read device GPS.',
+      setGpsError(
+        err instanceof ApiError
+          ? err.message
+          : 'Unable to read device GPS coordinates.',
       );
+      stopLiveGpsSharing();
     }
   };
 
@@ -324,7 +400,7 @@ export function DeliveryDetailScreen() {
               />
             </View>
             <View style={styles.rowBetween}>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Exact COD to Collect (Locked)
               </Text>
               <Text
@@ -337,7 +413,7 @@ export function DeliveryDetailScreen() {
                 {formatInr(del.order.totalInr)}
               </Text>
             </View>
-            <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+            <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
               Delivery Fee Payout on Completion: {formatInr(del.order.deliveryFeeInr)}
             </Text>
             {del.failureReason ? (
@@ -364,7 +440,7 @@ export function DeliveryDetailScreen() {
                   tone="sage"
                 />
               </View>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 {routeQuery.data.stops.length} farm pickup(s) → Customer drop-off
                 {routeQuery.data.route.distanceKm !== null
                   ? ` · ${routeQuery.data.route.distanceKm} km`
@@ -373,6 +449,19 @@ export function DeliveryDetailScreen() {
                   ? ` · ~${routeQuery.data.route.estimatedMinutes} mins`
                   : ''}
               </Text>
+              <DeliveryTrackingMap
+                stops={routeQuery.data.stops}
+                destination={routeQuery.data.destination}
+                partnerLocation={routeQuery.data.partnerLocation}
+                routePolyline={routeQuery.data.route.routePolyline}
+                distanceKm={routeQuery.data.route.distanceKm}
+                estimatedMinutes={routeQuery.data.route.estimatedMinutes}
+                directionsUrl={routeQuery.data.route.directionsUrl}
+                isLiveTrackingActive={!isTerminalDelivery}
+                isRefreshing={routeQuery.isFetching}
+                onRefresh={() => void routeQuery.refetch()}
+                height={220}
+              />
               {routeQuery.data.route.directionsUrl ? (
                 <FarmoraButton
                   label="Open Multi-Stop Navigation"
@@ -382,15 +471,42 @@ export function DeliveryDetailScreen() {
                   }
                 />
               ) : null}
-              {del.status !== 'DELIVERED' &&
-              del.status !== 'FAILED' &&
-              del.status !== 'CANCELLED' ? (
-                <FarmoraButton
-                  label="Share Live Location (With Consent)"
-                  variant="secondary"
-                  loading={updateLocation.isPending}
-                  onPress={() => void handleShareLiveLocation()}
-                />
+              {!isTerminalDelivery ? (
+                <View style={{ gap: 6 }}>
+                  <FarmoraButton
+                    label={
+                      liveSharing
+                        ? 'Stop Live GPS Sharing'
+                        : 'Start Auto Live GPS Sharing (6s)'
+                    }
+                    variant={liveSharing ? 'outline' : 'secondary'}
+                    loading={updateLocation.isPending && !liveSharing}
+                    onPress={() => void handleToggleLiveLocation()}
+                  />
+                  {liveSharing && lastGpsSentAt ? (
+                    <Text
+                      style={{
+                        color: colors.primaryGreen,
+                        fontSize: typography.fontSize.xs,
+                        textAlign: 'center',
+                        fontWeight: '600',
+                      }}
+                    >
+                      Live GPS active · Last synced at {lastGpsSentAt}
+                    </Text>
+                  ) : null}
+                  {gpsError ? (
+                    <Text
+                      style={{
+                        color: colors.danger,
+                        fontSize: typography.fontSize.xs,
+                        textAlign: 'center',
+                      }}
+                    >
+                      {gpsError}
+                    </Text>
+                  ) : null}
+                </View>
               ) : null}
             </FarmoraCard>
           ) : null}
@@ -471,7 +587,7 @@ export function DeliveryDetailScreen() {
                     <FarmoraBadge label={meta.label} tone={meta.tone} />
                   </View>
 
-                  <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                  <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                     {stop.farmAddressSnapshot ??
                       `${stop.farmerOrder.farmer.locationName}, ${stop.farmerOrder.farmer.city}`}
                   </Text>
@@ -481,7 +597,7 @@ export function DeliveryDetailScreen() {
                   </Text>
 
                   <View style={styles.rowBetween}>
-                    <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                    <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                       Farmer Order: {stop.farmerOrder.status}
                     </Text>
                     {farmPhone ? (
@@ -585,7 +701,7 @@ export function DeliveryDetailScreen() {
               {del.order.shippingState} - {del.order.shippingPostalCode}
             </Text>
             {del.order.notes ? (
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Instructions: {del.order.notes}
               </Text>
             ) : null}
@@ -600,7 +716,9 @@ export function DeliveryDetailScreen() {
                   fontWeight: typography.fontWeight.bold,
                 }}
               >
-                Confirm Delivery &amp; Collect COD
+                {del.order.payments[del.order.payments.length - 1]?.method === 'UPI'
+                  ? 'Confirm Prepaid UPI Delivery'
+                  : 'Confirm Delivery & Collect COD'}
               </Text>
               <FarmoraInput
                 label="Customer 6-Digit OTP"
@@ -612,9 +730,15 @@ export function DeliveryDetailScreen() {
                 maxLength={6}
                 placeholder="Enter OTP shared by customer"
               />
-              <Text style={{ color: colors.darkText, fontSize: typography.fontSize.sm }}>
-                Cash to Collect: {formatInr(del.order.totalInr)} (exact order total)
-              </Text>
+              {del.order.payments[del.order.payments.length - 1]?.method === 'UPI' ? (
+                <Text style={{ color: colors.primaryGreen, fontSize: typography.fontSize.sm, fontWeight: '600' }}>
+                  Prepaid via UPI ({del.order.payments[del.order.payments.length - 1]?.status}) · No cash collection needed
+                </Text>
+              ) : (
+                <Text style={{ color: colors.darkText, fontSize: typography.fontSize.sm }}>
+                  Cash to Collect: {formatInr(del.order.totalInr)} (exact order total)
+                </Text>
+              )}
               <FarmoraButton
                 label={proofUrl ? 'Proof Photo Uploaded ✓' : 'Capture Proof Photo (Optional)'}
                 variant="secondary"
@@ -622,7 +746,11 @@ export function DeliveryDetailScreen() {
                 onPress={() => void handleUploadProof()}
               />
               <FarmoraButton
-                label={`Verify OTP & Collect ${formatInr(del.order.totalInr)}`}
+                label={
+                  del.order.payments[del.order.payments.length - 1]?.method === 'UPI'
+                    ? 'Verify OTP & Complete Delivery'
+                    : `Verify OTP & Collect ${formatInr(del.order.totalInr)}`
+                }
                 loading={completeDelivery.isPending}
                 onPress={() => void handleCompleteDelivery()}
               />

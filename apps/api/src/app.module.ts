@@ -11,6 +11,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from './auth/guards/roles.guard.js';
 import { CartModule } from './cart/cart.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
+import { CouponsModule } from './coupons/coupons.module.js';
 import { DeliveriesModule } from './deliveries/deliveries.module.js';
 import { FarmersModule } from './farmers/farmers.module.js';
 import { HttpLoggingInterceptor } from './integrations/http-logging.interceptor.js';
@@ -46,6 +47,7 @@ import { UsersModule } from './users/users.module.js';
     CartModule,
     FarmersModule,
     CatalogModule,
+    CouponsModule,
     OrdersModule,
     PaymentsModule,
     DeliveriesModule,

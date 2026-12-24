@@ -64,7 +64,9 @@ export function OrderConfirmationScreen() {
               >
                 {primaryPayment?.method === 'COD'
                   ? 'Cash on Delivery Confirmed!'
-                  : 'Harvest Order Placed!'}
+                  : primaryPayment?.status === 'PAID'
+                    ? 'Payment Successful!'
+                    : 'Harvest Order Placed!'}
               </Text>
               <Text
                 style={{
@@ -75,13 +77,15 @@ export function OrderConfirmationScreen() {
               >
                 {primaryPayment?.method === 'COD'
                   ? `Order ${order.orderNumber} is placed with ${order.farmerOrders.length} ${order.farmerOrders.length === 1 ? 'farm' : 'farms'}. Please keep ${formatInr(order.totalInr)} ready at delivery.`
-                  : `Order ${order.orderNumber} has been sent to ${order.farmerOrders.length} ${order.farmerOrders.length === 1 ? 'farm' : 'farms'}.`}
+                  : primaryPayment?.status === 'PAID'
+                    ? `UPI payment verified for Order ${order.orderNumber}. Sending to ${order.farmerOrders.length} ${order.farmerOrders.length === 1 ? 'farm' : 'farms'}.`
+                    : `Order ${order.orderNumber} is awaiting UPI QR payment verification (${formatInr(order.totalInr)}).`}
               </Text>
             </View>
 
             <FarmoraCard variant="cream" style={{ gap: spacing.sm }}>
               <View style={styles.rowBetween}>
-                <Text style={{ color: '#5B6E61' }}>Order Number</Text>
+                <Text style={{ color: '#757575' }}>Order Number</Text>
                 <Text
                   style={{
                     color: colors.forestGreen,
@@ -92,7 +96,7 @@ export function OrderConfirmationScreen() {
                 </Text>
               </View>
               <View style={styles.rowBetween}>
-                <Text style={{ color: '#5B6E61' }}>Total</Text>
+                <Text style={{ color: '#757575' }}>Total</Text>
                 <Text
                   style={{
                     color: colors.forestGreen,
@@ -103,7 +107,7 @@ export function OrderConfirmationScreen() {
                 </Text>
               </View>
               <View style={styles.rowBetween}>
-                <Text style={{ color: '#5B6E61' }}>Payment</Text>
+                <Text style={{ color: '#757575' }}>Payment</Text>
                 <FarmoraBadge
                   label={`${primaryPayment?.method ?? 'COD'} · ${
                     getPaymentStatusMeta(primaryPayment?.status ?? 'PENDING')
@@ -115,6 +119,35 @@ export function OrderConfirmationScreen() {
                   }
                 />
               </View>
+              {primaryPayment?.gatewayTransactionId ||
+              primaryPayment?.transactionRef ? (
+                <View style={styles.rowBetween}>
+                  <Text style={{ color: '#757575' }}>Transaction ID</Text>
+                  <Text
+                    style={{
+                      color: colors.darkText,
+                      fontWeight: typography.fontWeight.semibold,
+                      fontSize: typography.fontSize.xs,
+                    }}
+                  >
+                    {primaryPayment.gatewayTransactionId ??
+                      primaryPayment.transactionRef}
+                  </Text>
+                </View>
+              ) : null}
+              {primaryPayment?.paidAt ? (
+                <View style={styles.rowBetween}>
+                  <Text style={{ color: '#757575' }}>Paid At</Text>
+                  <Text
+                    style={{
+                      color: colors.darkText,
+                      fontSize: typography.fontSize.xs,
+                    }}
+                  >
+                    {new Date(primaryPayment.paidAt).toLocaleString('en-IN')}
+                  </Text>
+                </View>
+              ) : null}
             </FarmoraCard>
 
             <FarmoraCard style={{ gap: spacing.xs }}>
@@ -133,8 +166,26 @@ export function OrderConfirmationScreen() {
             </FarmoraCard>
 
             <View style={{ gap: spacing.sm }}>
+              {primaryPayment?.method === 'UPI' &&
+              primaryPayment.status !== 'PAID' ? (
+                <FarmoraButton
+                  label="Complete UPI QR Payment"
+                  onPress={() =>
+                    router.replace({
+                      pathname: '/(customer)/orders/pay/[id]',
+                      params: { id: order.id },
+                    })
+                  }
+                />
+              ) : null}
               <FarmoraButton
                 label="Track This Order"
+                variant={
+                  primaryPayment?.method === 'UPI' &&
+                  primaryPayment.status !== 'PAID'
+                    ? 'secondary'
+                    : 'primary'
+                }
                 onPress={() =>
                   router.replace({
                     pathname: '/(customer)/orders/[id]',

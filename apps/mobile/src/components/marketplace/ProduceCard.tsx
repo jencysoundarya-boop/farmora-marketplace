@@ -1,31 +1,75 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { resolveMediaUrl } from '@/services/api-client';
 import { CATEGORY_VISUALS, FarmoraTheme } from '@/theme/farmora';
 import type { ProduceItem } from '@/types/marketplace';
-import { formatInr, formatUnit } from '@/utils/format';
-import { FarmoraBadge } from '../ui/FarmoraBadge';
+import { CATEGORY_IMAGES, FARMORA_BADGE_IMAGES } from '@/utils/brand-assets';
+import {
+  formatInr,
+  formatUnit,
+  getEffectiveUnitPrice,
+} from '@/utils/format';
 
 interface ProduceCardProps {
   item: ProduceItem;
   onPress: () => void;
   onAdd?: () => void;
+  onIncrement?: () => void;
+  onDecrement?: () => void;
+  cartQuantity?: number;
   adding?: boolean;
   compact?: boolean;
 }
+
+const TEXT_PRIMARY = '#212121';
+const TEXT_SECONDARY = '#757575';
 
 export function ProduceCard({
   item,
   onPress,
   onAdd,
+  onIncrement,
+  onDecrement,
+  cartQuantity = 0,
   adding = false,
   compact = false,
 }: ProduceCardProps) {
-  const { colors, radii, spacing, typography, shadows } = FarmoraTheme;
+  const { colors, radii, shadows } = FarmoraTheme;
   const visual = CATEGORY_VISUALS[item.category];
   const outOfStock = Number(item.availableQty) <= 0 || !item.isAvailable;
+  const discountPct = Number(item.discountPercent ?? 0);
+  const hasDiscount = discountPct > 0;
+  const effectivePrice = getEffectiveUnitPrice(
+    item.priceInr,
+    item.discountPercent,
+  );
   const [imageFailed, setImageFailed] = useState(false);
+  const bounce = useRef(new Animated.Value(1)).current;
+  const triggerBounce = () => {
+    Animated.sequence([
+      Animated.timing(bounce, {
+        toValue: 0.9,
+        duration: 70,
+        useNativeDriver: true,
+      }),
+      Animated.spring(bounce, {
+        toValue: 1,
+        useNativeDriver: true,
+        speed: 24,
+        bounciness: 10,
+      }),
+    ]).start();
+  };
+  const resolvedUri = resolveMediaUrl(item.imageUrl);
+  const fallbackAsset =
+    item.category === 'GRAINS_PULSES'
+      ? FARMORA_BADGE_IMAGES.pulsesClean
+      : CATEGORY_IMAGES[item.category];
+
+  const qtyUnitLabel = `1 ${formatUnit(item.unit)}`;
+  const inCart = cartQuantity > 0 && Boolean(onIncrement && onDecrement);
 
   return (
     <Pressable
@@ -35,11 +79,10 @@ export function ProduceCard({
         shadows.card,
         {
           backgroundColor: colors.white,
-          borderColor: colors.sageGreen,
+          borderColor: inCart ? '#A9C8A6' : '#E5E5E5',
           borderRadius: radii.lg,
-          padding: spacing.md,
-          width: compact ? 176 : '100%',
-          opacity: pressed ? 0.92 : 1,
+          width: compact ? 156 : '100%',
+          opacity: pressed ? 0.96 : 1,
         },
       ]}
     >
@@ -47,126 +90,137 @@ export function ProduceCard({
         style={[
           styles.imageBox,
           {
-            backgroundColor: visual?.tint ?? colors.cream,
+            backgroundColor: '#F5F5F5',
             borderRadius: radii.md,
-            height: compact ? 110 : 132,
+            height: compact ? 112 : 124,
           },
         ]}
       >
-        {item.imageUrl && !imageFailed ? (
+        {resolvedUri && !imageFailed ? (
           <Image
-            source={{ uri: item.imageUrl }}
+            source={{ uri: resolvedUri }}
             style={styles.image}
             contentFit="cover"
+            transition={140}
             onError={() => setImageFailed(true)}
+          />
+        ) : fallbackAsset ? (
+          <Image
+            source={fallbackAsset}
+            style={styles.image}
+            contentFit="cover"
           />
         ) : (
           <Ionicons
             name={(visual?.icon as keyof typeof Ionicons.glyphMap) ?? 'leaf-outline'}
-            size={42}
+            size={36}
             color={visual?.accent ?? colors.forestGreen}
           />
         )}
 
-        <View style={styles.badgeOverlay}>
-          {item.isOrganic ? (
-            <FarmoraBadge label="Organic" tone="gold" />
-          ) : null}
-        </View>
+        {hasDiscount ? (
+          <View style={styles.discountRibbon}>
+            <Text style={styles.discountRibbonText}>
+              {Math.round(discountPct)}% OFF
+            </Text>
+          </View>
+        ) : item.isOrganic ? (
+          <View style={styles.organicBadge}>
+            <Ionicons name="leaf" size={9} color="#FFFFFF" />
+            <Text style={styles.discountText}>Organic</Text>
+          </View>
+        ) : null}
+
+        {outOfStock ? (
+          <View style={styles.soldOutOverlay}>
+            <Text style={styles.soldOutText}>Out of Stock</Text>
+          </View>
+        ) : null}
       </View>
 
-      <View style={{ marginTop: spacing.sm, gap: 4, flex: 1 }}>
-        <Text
-          numberOfLines={1}
-          style={{
-            color: colors.forestGreen,
-            fontSize: typography.fontSize.base,
-            fontWeight: typography.fontWeight.bold,
-          }}
-        >
+      <View style={styles.body}>
+        <Text numberOfLines={2} style={styles.title}>
           {item.name}
         </Text>
 
         <Text
           numberOfLines={1}
-          style={{
-            color: colors.primaryGreen,
-            fontSize: typography.fontSize.xs,
-            fontWeight: typography.fontWeight.medium,
-          }}
+          style={[
+            styles.meta,
+            { color: outOfStock ? colors.danger : TEXT_SECONDARY },
+          ]}
         >
-          {item.farmer.farmName}
+          {outOfStock ? 'Restocking soon' : qtyUnitLabel}
         </Text>
 
         <View style={styles.footerRow}>
-          <View>
-            {Number(item.discountPercent ?? 0) > 0 ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text
-                  style={{
-                    color: colors.darkText,
-                    fontSize: typography.fontSize.base,
-                    fontWeight: typography.fontWeight.bold,
-                  }}
-                >
-                  {formatInr(
-                    Number(item.priceInr) *
-                      (1 - Number(item.discountPercent ?? 0) / 100),
-                  )}
-                </Text>
-                <Text
-                  style={{
-                    color: '#7A8C80',
-                    fontSize: typography.fontSize.xs,
-                    textDecorationLine: 'line-through',
-                  }}
-                >
-                  {formatInr(item.priceInr)}
-                </Text>
-              </View>
-            ) : (
-              <Text
-                style={{
-                  color: colors.darkText,
-                  fontSize: typography.fontSize.base,
-                  fontWeight: typography.fontWeight.bold,
-                }}
-              >
-                {formatInr(item.priceInr)}
-              </Text>
-            )}
-            <Text
-              style={{
-                color: outOfStock ? colors.danger : '#5B6E61',
-                fontSize: typography.fontSize.xs,
-              }}
-            >
-              {outOfStock ? 'Out of stock' : `per ${formatUnit(item.unit)}`}
-            </Text>
+          <View style={styles.priceCol}>
+            <Text style={styles.price}>{formatInr(effectivePrice)}</Text>
+            {hasDiscount ? (
+              <Text style={styles.mrp}>{formatInr(item.priceInr)}</Text>
+            ) : null}
           </View>
 
-          {onAdd ? (
-            <Pressable
-              onPress={onAdd}
-              disabled={outOfStock || adding}
-              style={({ pressed }) => [
-                styles.addButton,
-                {
-                  backgroundColor: outOfStock
-                    ? colors.sageGreen
-                    : colors.primaryGreen,
-                  borderRadius: radii.md,
-                  opacity: pressed || adding ? 0.75 : 1,
-                },
-              ]}
-              hitSlop={6}
-            >
-              <Ionicons
-                name={outOfStock ? 'close' : 'add'}
-                size={20}
-                color={outOfStock ? colors.darkText : colors.white}
-              />
-            </Pressable>
+          {inCart ? (
+            <Animated.View style={[styles.stepper, { transform: [{ scale: bounce }] }]}>
+              <Pressable
+                onPress={(e) => {
+                  e.stopPropagation();
+                  triggerBounce();
+                  onDecrement?.();
+                }}
+                disabled={adding}
+                hitSlop={6}
+                style={styles.stepBtn}
+                accessibilityLabel={`Decrease ${item.name} quantity`}
+              >
+                <Ionicons name="remove" size={14} color="#FFFFFF" />
+              </Pressable>
+              <Text style={styles.stepQty}>{cartQuantity}</Text>
+              <Pressable
+                onPress={(e) => {
+                  e.stopPropagation();
+                  triggerBounce();
+                  onIncrement?.();
+                }}
+                disabled={adding}
+                hitSlop={6}
+                style={styles.stepBtn}
+                accessibilityLabel={`Increase ${item.name} quantity`}
+              >
+                <Ionicons name="add" size={14} color="#FFFFFF" />
+              </Pressable>
+            </Animated.View>
+          ) : onAdd ? (
+            <Animated.View style={{ transform: [{ scale: bounce }] }}>
+              <Pressable
+                onPress={(e) => {
+                  e.stopPropagation();
+                  triggerBounce();
+                  onAdd();
+                }}
+                disabled={outOfStock || adding}
+                accessibilityLabel={`Add ${item.name} to cart`}
+                style={({ pressed }) => [
+                  styles.addPill,
+                  {
+                    borderColor: outOfStock ? '#BDBDBD' : colors.forestGreen,
+                    backgroundColor: outOfStock ? '#F1F4F0' : '#FFFFFF',
+                    opacity: pressed || adding ? 0.7 : 1,
+                  },
+                ]}
+                hitSlop={6}
+              >
+                <Text
+                  style={[
+                    styles.addPillText,
+                    { color: outOfStock ? '#BDBDBD' : colors.forestGreen },
+                  ]}
+                >
+                  {outOfStock ? 'N/A' : adding ? '...' : 'ADD'}
+                </Text>
+              </Pressable>
+            </Animated.View>
           ) : null}
         </View>
       </View>
@@ -177,6 +231,9 @@ export function ProduceCard({
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
+    padding: 8,
+    flex: 1,
+    justifyContent: 'space-between',
   },
   imageBox: {
     width: '100%',
@@ -189,22 +246,125 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  badgeOverlay: {
+  discountRibbon: {
     position: 'absolute',
-    top: 8,
-    left: 8,
+    top: 6,
+    left: 6,
+    backgroundColor: '#F8CB46',
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  discountRibbonText: {
+    color: '#212121',
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.2,
+  },
+  organicBadge: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    backgroundColor: '#0C831F',
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+  },
+  discountText: {
+    color: '#FFFFFF',
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.2,
+  },
+  soldOutOverlay: {
+    position: 'absolute',
+    inset: 0,
+    backgroundColor: 'rgba(255,255,255,0.72)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  soldOutText: {
+    color: '#5B645C',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  body: {
+    marginTop: 7,
+    flex: 1,
+    justifyContent: 'space-between',
+    gap: 2,
+  },
+  title: {
+    color: TEXT_PRIMARY,
+    fontSize: 13,
+    fontWeight: '600',
+    lineHeight: 17,
+    minHeight: 34,
+  },
+  meta: {
+    fontSize: 11,
+    fontWeight: '500',
+    lineHeight: 14,
   },
   footerRow: {
-    marginTop: 6,
+    marginTop: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: 6,
   },
-  addButton: {
-    width: 36,
-    height: 36,
+  priceCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  price: {
+    color: TEXT_PRIMARY,
+    fontSize: 14,
+    fontWeight: '800',
+    lineHeight: 18,
+  },
+  mrp: {
+    color: TEXT_SECONDARY,
+    fontSize: 10.5,
+    textDecorationLine: 'line-through',
+    lineHeight: 13,
+  },
+  addPill: {
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+    minWidth: 58,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  addPillText: {
+    fontSize: 11.5,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+  },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#0C831F',
+    borderRadius: 8,
+    height: 30,
+    paddingHorizontal: 2,
+  },
+  stepBtn: {
+    width: 24,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepQty: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
+    minWidth: 18,
+    textAlign: 'center',
   },
 });

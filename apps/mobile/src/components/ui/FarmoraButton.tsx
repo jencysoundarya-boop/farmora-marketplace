@@ -29,17 +29,17 @@ export function FarmoraButton({
   const { colors, radii, spacing, typography } = FarmoraTheme;
 
   const variantContainer: Record<ButtonVariant, ViewStyle> = {
-    primary: { backgroundColor: colors.primaryGreen },
+    primary: { backgroundColor: colors.forestGreen },
     secondary: {
-      backgroundColor: colors.sageGreen,
+      backgroundColor: colors.lightBackground,
       borderWidth: 1,
-      borderColor: colors.primaryGreen,
+      borderColor: '#E5E5E5',
     },
     accent: { backgroundColor: colors.accentGold },
     outline: {
       backgroundColor: colors.white,
       borderWidth: 1,
-      borderColor: colors.sageGreen,
+      borderColor: '#E5E5E5',
     },
     danger: {
       backgroundColor: '#FDECEA',

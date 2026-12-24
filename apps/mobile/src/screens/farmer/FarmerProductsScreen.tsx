@@ -167,7 +167,7 @@ export function FarmerProductsScreen() {
             },
           ]}
         >
-          <Ionicons name="search-outline" size={18} color="#5B6E61" />
+          <Ionicons name="search-outline" size={18} color="#757575" />
           <TextInput
             value={search}
             onChangeText={setSearch}
@@ -292,7 +292,7 @@ export function FarmerProductsScreen() {
                       />
                     </View>
 
-                    <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                    <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                       {visual?.label ?? item.category}
                       {item.subcategory ? ` · ${item.subcategory}` : ''}
                     </Text>
@@ -313,7 +313,7 @@ export function FarmerProductsScreen() {
                             ? colors.danger
                             : lowStock
                               ? colors.forestGreen
-                              : '#5B6E61',
+                              : '#757575',
                           fontSize: typography.fontSize.xs,
                           fontWeight: typography.fontWeight.semibold,
                         }}

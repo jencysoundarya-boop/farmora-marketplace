@@ -209,16 +209,17 @@ describe('Phase 5: COD Checkout, Cancellation & Multi-Farm Order Management (e2e
     await app.close();
   });
 
-  it('exposes COD-only payment methods and rejects unsupported online payment methods', async () => {
+  it('exposes COD and UPI QR payment methods and rejects unsupported online methods', async () => {
     const methodsRes = await request(app.getHttpServer())
       .get('/api/v1/payments/methods')
       .expect(200);
-    expect(methodsRes.body.data).toHaveLength(1);
-    expect(methodsRes.body.data[0].method).toBe(PaymentMethod.COD);
-    expect(methodsRes.body.data[0].enabled).toBe(true);
+    expect(methodsRes.body.data.map((m: { method: string }) => m.method)).toEqual([
+      PaymentMethod.COD,
+      PaymentMethod.UPI,
+    ]);
+    expect(methodsRes.body.data.every((m: { enabled: boolean }) => m.enabled)).toBe(true);
 
     for (const unsupported of [
-      PaymentMethod.UPI,
       PaymentMethod.CARD,
       PaymentMethod.NET_BANKING,
     ]) {

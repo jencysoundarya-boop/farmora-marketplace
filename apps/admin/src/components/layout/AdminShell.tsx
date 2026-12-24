@@ -79,6 +79,7 @@ const NAV_ITEMS: NavItem[] = [
     badgeKey: 'pendingCodReconciliations',
   },
   { href: '/reports', label: 'Reports & CSV', icon: ReportsIcon },
+  { href: '/coupons', label: 'Coupons & Offers', icon: CodIcon },
   { href: '/notifications', label: 'Notifications', icon: BellIcon },
   { href: '/audit-logs', label: 'Audit Logs', icon: AuditIcon },
 ];
@@ -191,6 +192,7 @@ export function AdminShell({
     } catch {
       // Clear local session regardless of server revocation status
     } finally {
+      queryClient.clear();
       clearSession();
       router.replace('/login');
     }
@@ -229,8 +231,8 @@ export function AdminShell({
             onClick={() => setMobileMenuOpen(false)}
             className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
               active
-                ? 'bg-primary-green text-white shadow-xs'
-                : 'text-cream/85 hover:bg-white/10 hover:text-white'
+                ? 'bg-white/18 text-white ring-1 ring-white/25'
+                : 'text-white/85 hover:bg-white/10 hover:text-white'
             }`}
           >
             <span className="flex items-center gap-3">

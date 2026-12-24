@@ -85,7 +85,7 @@ export default function AdminLoginPage() {
             </p>
           </div>
 
-          <div className="mt-8 rounded-2xl bg-primary-green/50 p-4 text-xs">
+          <div className="mt-8 rounded-2xl border border-white/20 bg-white/10 p-4 text-xs">
             <p className="font-semibold text-accent-gold">
               Protected Administrator Access
             </p>

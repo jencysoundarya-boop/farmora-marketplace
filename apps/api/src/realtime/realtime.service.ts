@@ -19,7 +19,8 @@ export interface OrderRealtimeEvent {
     | 'DELIVERY_ASSIGNED'
     | 'DELIVERY_PICKUP_UPDATED'
     | 'DELIVERY_STATUS_UPDATED'
-    | 'DELIVERY_LOCATION_UPDATED';
+    | 'DELIVERY_LOCATION_UPDATED'
+    | 'PAYMENT_STATUS_UPDATED';
   orderId: string;
   orderNumber: string;
   orderStatus?: string;

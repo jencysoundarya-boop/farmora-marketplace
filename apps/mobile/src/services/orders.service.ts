@@ -7,6 +7,7 @@ export interface CreateOrderInput {
   items: Array<{ produceItemId: string; quantity: number }>;
   notes?: string;
   paymentMethod?: PaymentMethod;
+  couponCode?: string;
   clearCart?: boolean;
   idempotencyKey?: string;
 }

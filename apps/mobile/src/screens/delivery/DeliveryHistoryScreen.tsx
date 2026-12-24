@@ -74,7 +74,7 @@ export function DeliveryHistoryScreen() {
         ) : (
           <>
             <FarmoraCard variant="cream" style={{ gap: spacing.sm }}>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Total Verified Delivery Fee Earnings
               </Text>
               <Text
@@ -88,7 +88,7 @@ export function DeliveryHistoryScreen() {
               </Text>
               <View style={{ flexDirection: 'row', gap: 16 }}>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#5B6E61', fontSize: 11 }}>
+                  <Text style={{ color: '#757575', fontSize: 11 }}>
                     Today ({data.dailyStats.todayCount} deliveries)
                   </Text>
                   <Text style={{ color: colors.forestGreen, fontWeight: '700' }}>
@@ -96,7 +96,7 @@ export function DeliveryHistoryScreen() {
                   </Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: '#5B6E61', fontSize: 11 }}>
+                  <Text style={{ color: '#757575', fontSize: 11 }}>
                     This Month ({data.monthlyStats.monthCount} deliveries)
                   </Text>
                   <Text style={{ color: colors.forestGreen, fontWeight: '700' }}>
@@ -104,7 +104,7 @@ export function DeliveryHistoryScreen() {
                   </Text>
                 </View>
               </View>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Completed: {data.completedCount} · Failed: {data.failedCount}
               </Text>
             </FarmoraCard>
@@ -121,7 +121,7 @@ export function DeliveryHistoryScreen() {
               </Text>
               {data.completedDeliveries.length === 0 ? (
                 <FarmoraCard>
-                  <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.sm }}>
+                  <Text style={{ color: '#757575', fontSize: typography.fontSize.sm }}>
                     Completed deliveries and COD reconciliation records appear here.
                   </Text>
                 </FarmoraCard>
@@ -155,7 +155,7 @@ export function DeliveryHistoryScreen() {
                           tone={del.codReconciledAt ? 'forest' : 'gold'}
                         />
                       </View>
-                      <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                      <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                         Delivered {formatDateShort(del.deliveredAt)} ·{' '}
                         {del.order.shippingCity}
                       </Text>
@@ -191,7 +191,7 @@ export function DeliveryHistoryScreen() {
               </Text>
               {data.failedDeliveries.length === 0 ? (
                 <FarmoraCard>
-                  <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.sm }}>
+                  <Text style={{ color: '#757575', fontSize: typography.fontSize.sm }}>
                     No failed deliveries recorded.
                   </Text>
                 </FarmoraCard>
@@ -207,7 +207,7 @@ export function DeliveryHistoryScreen() {
                       >
                         {del.order.orderNumber}
                       </Text>
-                      <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                      <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                         {formatDateShort(del.failedAt)}
                       </Text>
                     </View>

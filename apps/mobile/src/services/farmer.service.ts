@@ -38,6 +38,14 @@ export interface SaveProduceInput {
   availableQty?: number;
   lowStockThreshold?: number;
   minOrderQty?: number | null;
+  maxOrderQty?: number | null;
+  quantityOptions?: Array<{
+    label: string;
+    quantityInBaseUnits: number;
+    customPriceInr?: number | null;
+    isEnabled?: boolean;
+    sortOrder?: number;
+  }>;
   isOrganic?: boolean;
   isAvailable?: boolean;
   imageUrl?: string | null;

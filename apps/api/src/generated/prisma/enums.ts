@@ -36,11 +36,30 @@ export const ProduceUnit = {
   GRAM: 'GRAM',
   BUNCH: 'BUNCH',
   LITER: 'LITER',
+  ML: 'ML',
   DOZEN: 'DOZEN',
-  PIECE: 'PIECE'
+  PIECE: 'PIECE',
+  PACK: 'PACK'
 } as const
 
 export type ProduceUnit = (typeof ProduceUnit)[keyof typeof ProduceUnit]
+
+
+export const CouponDiscountType = {
+  PERCENTAGE: 'PERCENTAGE',
+  FIXED: 'FIXED',
+  FREE_DELIVERY: 'FREE_DELIVERY'
+} as const
+
+export type CouponDiscountType = (typeof CouponDiscountType)[keyof typeof CouponDiscountType]
+
+
+export const CouponRedemptionStatus = {
+  APPLIED: 'APPLIED',
+  RESTORED: 'RESTORED'
+} as const
+
+export type CouponRedemptionStatus = (typeof CouponRedemptionStatus)[keyof typeof CouponRedemptionStatus]
 
 
 export const OrderStatus = {
@@ -108,6 +127,7 @@ export const PaymentStatus = {
   AUTHORIZED: 'AUTHORIZED',
   PAID: 'PAID',
   FAILED: 'FAILED',
+  EXPIRED: 'EXPIRED',
   REFUND_PENDING: 'REFUND_PENDING',
   REFUNDED: 'REFUNDED',
   CANCELLED: 'CANCELLED'

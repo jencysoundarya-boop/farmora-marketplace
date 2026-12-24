@@ -11,8 +11,62 @@ export type ProduceUnit =
   | 'GRAM'
   | 'BUNCH'
   | 'LITER'
+  | 'ML'
   | 'DOZEN'
-  | 'PIECE';
+  | 'PIECE'
+  | 'PACK';
+
+export interface ProduceQuantityOption {
+  id: string;
+  produceItemId?: string;
+  label: string;
+  quantityInBaseUnits: string | number;
+  customPriceInr?: string | number | null;
+  isEnabled: boolean;
+  sortOrder: number;
+}
+
+export type CouponDiscountType = 'PERCENTAGE' | 'FIXED' | 'FREE_DELIVERY';
+
+export interface AvailableCoupon {
+  id: string;
+  code: string;
+  title: string;
+  description: string | null;
+  terms: string | null;
+  discountType: CouponDiscountType;
+  discountValue: number;
+  maxDiscountAmountInr: number | null;
+  minOrderAmountInr: number;
+  startDate: string;
+  expiryDate: string;
+  firstOrderOnly: boolean;
+  campaignTag: string | null;
+  allowStacking: boolean;
+  applicableCategories: ProduceCategory[];
+  applicableProducts: Array<{ id: string; name: string; category: ProduceCategory }>;
+  eligible: boolean;
+  ineligibleReason: string | null;
+  ineligibleCode: string | null;
+  estimatedSavingsInr: number;
+}
+
+export interface CouponValidationResult {
+  eligible: boolean;
+  reasonCode?: string;
+  reason?: string;
+  couponId?: string;
+  code: string;
+  title?: string;
+  discountType?: CouponDiscountType;
+  discountValue?: number;
+  productSubtotalInr: string;
+  productDiscountInr: string;
+  couponDiscountInr: string;
+  deliveryFeeInr: string;
+  freeDeliveryApplied: boolean;
+  finalTotalInr: string;
+}
 
 export type PaymentMethod = 'UPI' | 'CARD' | 'COD' | 'NET_BANKING';
 export type PaymentStatus =
@@ -20,6 +74,7 @@ export type PaymentStatus =
   | 'AUTHORIZED'
   | 'PAID'
   | 'FAILED'
+  | 'EXPIRED'
   | 'REFUND_PENDING'
   | 'REFUNDED'
   | 'CANCELLED';
@@ -62,6 +117,7 @@ export interface FarmerSummary {
   state?: string;
   postalCode?: string;
   bio?: string | null;
+  coverImageUrl?: string | null;
   isVerified: boolean;
   user?: {
     id: string;
@@ -87,6 +143,8 @@ export interface ProduceItem {
   availableQty: string | number;
   lowStockThreshold?: string | number;
   minOrderQty?: string | number | null;
+  maxOrderQty?: string | number | null;
+  quantityOptions?: ProduceQuantityOption[];
   isOrganic: boolean;
   isAvailable: boolean;
   harvestedAt: string | null;
@@ -113,6 +171,8 @@ export interface CartResponse {
   items: CartItem[];
   summary: {
     itemCount: number;
+    productSubtotalInr?: string;
+    productDiscountInr?: string;
     subtotalInr: string;
     deliveryFeeInr: string;
     totalInr: string;
@@ -202,6 +262,10 @@ export interface PaymentRecord {
   gatewayName?: string | null;
   gatewayOrderId?: string | null;
   gatewayTransactionId?: string | null;
+  transactionRef?: string | null;
+  upiUri?: string | null;
+  expiresAt?: string | null;
+  verifiedAt?: string | null;
   refundAmountInr?: string | number | null;
   failureReason?: string | null;
   paidAt: string | null;
@@ -282,6 +346,10 @@ export interface CustomerOrder {
   subtotalInr: string | number;
   deliveryFeeInr: string | number;
   discountInr?: string | number;
+  productDiscountInr?: string | number;
+  couponDiscountInr?: string | number;
+  freeDeliveryApplied?: boolean;
+  couponCode?: string | null;
   totalInr: string | number;
   notes: string | null;
   confirmedAt: string | null;

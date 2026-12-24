@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -12,8 +13,16 @@ interface FarmoraInputProps extends TextInputProps {
   error?: string;
 }
 
-export function FarmoraInput({ label, error, style, ...props }: FarmoraInputProps) {
+export function FarmoraInput({
+  label,
+  error,
+  style,
+  onFocus,
+  onBlur,
+  ...props
+}: FarmoraInputProps) {
   const { colors, radii, spacing, typography } = FarmoraTheme;
+  const [focused, setFocused] = useState(false);
 
   return (
     <View style={{ gap: spacing.xs }}>
@@ -27,13 +36,26 @@ export function FarmoraInput({ label, error, style, ...props }: FarmoraInputProp
         {label}
       </Text>
       <TextInput
-        placeholderTextColor="#7C8D82"
+        placeholderTextColor="#757575"
         {...props}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
         style={[
           styles.input,
           {
             backgroundColor: colors.white,
-            borderColor: error ? colors.danger : colors.sageGreen,
+            borderColor: error
+              ? colors.danger
+              : focused
+                ? colors.primaryGreen
+                : colors.border,
+            borderWidth: focused || error ? 1.5 : 1,
             borderRadius: radii.md,
             paddingHorizontal: spacing.md,
             paddingVertical: spacing.md,
@@ -48,6 +70,7 @@ export function FarmoraInput({ label, error, style, ...props }: FarmoraInputProp
           style={{
             color: colors.danger,
             fontSize: typography.fontSize.xs,
+            fontWeight: typography.fontWeight.medium,
           }}
         >
           {error}
@@ -59,6 +82,6 @@ export function FarmoraInput({ label, error, style, ...props }: FarmoraInputProp
 
 const styles = StyleSheet.create({
   input: {
-    borderWidth: 1,
+    minHeight: 48,
   },
 });

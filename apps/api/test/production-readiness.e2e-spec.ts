@@ -175,7 +175,7 @@ describe('Phase 10: Production Readiness, 14-Step E2E, Concurrency, Security & P
     const docsRes = await request(app.getHttpServer())
       .get('/api/v1/docs')
       .expect(200);
-    expect(docsRes.body.paymentMode).toBe('COD_ONLY');
+    expect(docsRes.body.paymentMode).toBe('COD_AND_UPI');
 
     // 1. Customer 1 registers & 2. logs in
     await request(app.getHttpServer())

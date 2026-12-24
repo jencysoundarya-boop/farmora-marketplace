@@ -76,12 +76,17 @@ export function useDeliveryDetail(id: string) {
   });
 }
 
-export function useDeliveryRoute(id: string) {
+export function useDeliveryRoute(
+  id: string,
+  options?: { refetchInterval?: number | false },
+) {
   const authStatus = useAuthStore((s) => s.status);
   return useQuery({
     queryKey: DELIVERY_QUERY_KEYS.route(id),
     queryFn: () => deliveryService.getDeliveryRoute(id),
     enabled: authStatus === 'authenticated' && Boolean(id),
+    refetchInterval: options?.refetchInterval ?? false,
+    refetchIntervalInBackground: false,
   });
 }
 

@@ -2,47 +2,89 @@ import { Ionicons } from '@expo/vector-icons';
 import { OrderStatus } from '@farmora/types';
 import { StyleSheet, Text, View } from 'react-native';
 import { FarmoraTheme } from '@/theme/farmora';
+import type { DeliveryStatus } from '@/types/marketplace';
 
-const TIMELINE_STEPS: Array<{ status: OrderStatus; title: string; subtitle: string }> = [
+interface StepSpec {
+  key: string;
+  title: string;
+  subtitle: string;
+  icon: keyof typeof Ionicons.glyphMap;
+}
+
+const STEPS: StepSpec[] = [
   {
-    status: OrderStatus.PENDING,
+    key: 'PLACED',
     title: 'Order Placed',
-    subtitle: 'Received by FARMORA & routed to farms',
+    subtitle: 'Received and sent to partner farms',
+    icon: 'receipt-outline',
   },
   {
-    status: OrderStatus.CONFIRMED,
+    key: 'CONFIRMED',
     title: 'Confirmed by Farm',
-    subtitle: 'Harvest reserved for your order',
+    subtitle: 'Farm accepted and reserved your harvest',
+    icon: 'checkmark-done-outline',
   },
   {
-    status: OrderStatus.PACKED,
-    title: 'Freshly Packed',
-    subtitle: 'Prepared for pickup at farm gate',
+    key: 'PREPARING',
+    title: 'Preparing Your Order',
+    subtitle: 'Freshly picked, sorted, and packed',
+    icon: 'bag-check-outline',
   },
   {
-    status: OrderStatus.OUT_FOR_DELIVERY,
+    key: 'PICKED_UP',
+    title: 'Picked Up',
+    subtitle: 'Collected by delivery partner',
+    icon: 'cube-outline',
+  },
+  {
+    key: 'OUT_FOR_DELIVERY',
     title: 'Out for Delivery',
-    subtitle: 'Picked up and on the way to your home',
+    subtitle: 'On the way to your doorstep',
+    icon: 'bicycle-outline',
   },
   {
-    status: OrderStatus.DELIVERED,
+    key: 'DELIVERED',
     title: 'Delivered',
-    subtitle: 'Arrived fresh from farm to home',
+    subtitle: 'Delivered fresh from farm to home',
+    icon: 'home-outline',
   },
 ];
 
-const ORDER_RANK: Record<OrderStatus, number> = {
-  [OrderStatus.PENDING]: 0,
-  [OrderStatus.CONFIRMED]: 1,
-  [OrderStatus.PACKED]: 2,
-  [OrderStatus.OUT_FOR_DELIVERY]: 3,
-  [OrderStatus.DELIVERED]: 4,
-  [OrderStatus.CANCELLED]: -1,
-};
+function computeCurrentStepIndex(
+  status: OrderStatus,
+  deliveryStatus?: DeliveryStatus | null,
+): number {
+  if (status === OrderStatus.CANCELLED) return -1;
+  if (status === OrderStatus.DELIVERED || deliveryStatus === 'DELIVERED') return 5;
+  if (
+    status === OrderStatus.OUT_FOR_DELIVERY ||
+    deliveryStatus === 'OUT_FOR_DELIVERY' ||
+    deliveryStatus === 'IN_TRANSIT'
+  ) {
+    return 4;
+  }
+  if (deliveryStatus === 'PICKED_UP') return 3;
+  if (
+    status === OrderStatus.PACKED ||
+    deliveryStatus === 'PICKUP_IN_PROGRESS' ||
+    deliveryStatus === 'ACCEPTED' ||
+    deliveryStatus === 'ASSIGNED'
+  ) {
+    return 2;
+  }
+  if (status === OrderStatus.CONFIRMED) return 1;
+  return 0;
+}
 
-export function OrderStatusTimeline({ status }: { status: OrderStatus }) {
+export function OrderStatusTimeline({
+  status,
+  deliveryStatus,
+}: {
+  status: OrderStatus;
+  deliveryStatus?: DeliveryStatus | null;
+}) {
   const { colors, spacing, typography } = FarmoraTheme;
-  const currentRank = ORDER_RANK[status];
+  const currentIdx = computeCurrentStepIndex(status, deliveryStatus);
 
   if (status === OrderStatus.CANCELLED) {
     return (
@@ -57,7 +99,7 @@ export function OrderStatusTimeline({ status }: { status: OrderStatus }) {
           },
         ]}
       >
-        <Ionicons name="close-circle-outline" size={22} color={colors.danger} />
+        <Ionicons name="close-circle" size={22} color={colors.danger} />
         <Text
           style={{
             color: colors.danger,
@@ -72,63 +114,86 @@ export function OrderStatusTimeline({ status }: { status: OrderStatus }) {
   }
 
   return (
-    <View style={{ gap: spacing.md }}>
-      {TIMELINE_STEPS.map((step, idx) => {
-        const completed = idx <= currentRank;
-        const active = idx === currentRank;
+    <View>
+      {STEPS.map((step, idx) => {
+        const isDone = idx < currentIdx || (idx === currentIdx && currentIdx === 5);
+        const isCurrent = idx === currentIdx && currentIdx < 5;
+        const isUpcoming = idx > currentIdx;
+
         return (
-          <View key={step.status} style={styles.stepRow}>
+          <View key={step.key} style={styles.stepRow}>
             <View style={styles.indicatorCol}>
               <View
                 style={[
-                  styles.dot,
-                  {
-                    backgroundColor: completed
-                      ? active
-                        ? colors.accentGold
-                        : colors.primaryGreen
-                      : colors.sageGreen,
-                    borderColor: active ? colors.forestGreen : 'transparent',
-                    borderWidth: active ? 2 : 0,
-                  },
+                  styles.dotOuter,
+                  isCurrent && styles.dotOuterActive,
                 ]}
               >
-                {completed ? (
+                <View
+                  style={[
+                    styles.dot,
+                    {
+                      backgroundColor: isDone
+                        ? '#0C831F'
+                        : isCurrent
+                          ? '#F8CB46'
+                          : '#E5E5E5',
+                    },
+                  ]}
+                >
                   <Ionicons
-                    name="checkmark"
-                    size={12}
-                    color={active ? colors.darkText : colors.white}
+                    name={isDone ? 'checkmark' : step.icon}
+                    size={isDone ? 13 : 12}
+                    color={isDone ? '#FFFFFF' : isCurrent ? '#212121' : '#757575'}
                   />
-                ) : null}
+                </View>
               </View>
-              {idx < TIMELINE_STEPS.length - 1 ? (
+              {idx < STEPS.length - 1 ? (
                 <View
                   style={[
                     styles.line,
                     {
                       backgroundColor:
-                        idx < currentRank ? colors.primaryGreen : colors.sageGreen,
+                        idx < currentIdx ? '#0C831F' : '#E5E5E5',
                     },
                   ]}
                 />
               ) : null}
             </View>
 
-            <View style={{ flex: 1, paddingBottom: spacing.xs }}>
+            <View
+              style={[
+                styles.labelCol,
+                { paddingBottom: idx < STEPS.length - 1 ? 14 : 2 },
+              ]}
+            >
+              <View style={styles.titleRow}>
+                <Text
+                  style={[
+                    styles.stepTitle,
+                    {
+                      color: isDone
+                        ? '#0C831F'
+                        : isCurrent
+                          ? '#0C831F'
+                          : '#757575',
+                      fontWeight: isCurrent || isDone ? '700' : '600',
+                    },
+                  ]}
+                >
+                  {step.title}
+                </Text>
+                {isCurrent ? (
+                  <View style={styles.currentPill}>
+                    <Text style={styles.currentPillText}>NOW</Text>
+                  </View>
+                ) : null}
+              </View>
               <Text
-                style={{
-                  color: completed ? colors.forestGreen : '#708276',
-                  fontSize: typography.fontSize.sm,
-                  fontWeight: typography.fontWeight.bold,
-                }}
-              >
-                {step.title}
-              </Text>
-              <Text
-                style={{
-                  color: '#5B6E61',
-                  fontSize: typography.fontSize.xs,
-                }}
+                style={[
+                  styles.stepSubtitle,
+                  { color: isUpcoming ? '#BDBDBD' : '#757575' },
+                ]}
               >
                 {step.subtitle}
               </Text>
@@ -147,20 +212,60 @@ const styles = StyleSheet.create({
   },
   indicatorCol: {
     alignItems: 'center',
-    width: 24,
+    width: 30,
+  },
+  dotOuter: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dotOuterActive: {
+    backgroundColor: 'rgba(248, 203, 70, 0.35)',
   },
   dot: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   line: {
-    width: 2,
+    width: 2.5,
     flex: 1,
-    minHeight: 18,
-    marginTop: 4,
+    minHeight: 16,
+    marginVertical: 2,
+    borderRadius: 2,
+  },
+  labelCol: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    paddingTop: 3,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  stepTitle: {
+    fontSize: 13.5,
+  },
+  stepSubtitle: {
+    fontSize: 11.5,
+    marginTop: 1,
+  },
+  currentPill: {
+    backgroundColor: '#F8CB46',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  currentPillText: {
+    color: '#212121',
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.4,
   },
   cancelledBox: {
     flexDirection: 'row',

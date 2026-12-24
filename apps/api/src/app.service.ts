@@ -37,7 +37,7 @@ export class AppService {
       service: 'FARMORA – From Farm to Home REST API',
       version: '0.1.0',
       basePath: `/${FARMORA_BRAND.apiPrefix}`,
-      paymentMode: 'COD_ONLY',
+      paymentMode: 'COD_AND_UPI',
       authentication: 'JWT Bearer (Access 15m + Refresh Rotation 7d)',
       endpointGroups: [
         { group: 'Health & Docs', paths: ['GET /health', 'GET /docs'] },
@@ -148,7 +148,7 @@ export class AppService {
           maps: this.mapsProvider?.providerName ?? 'haversine',
           storage: this.storageProvider?.providerName ?? 'local',
           realtime: 'sse',
-          payment: 'COD',
+          payment: process.env.ACTIVE_PAYMENT_METHODS?.trim() || 'COD,UPI',
         },
       },
       timestamp: new Date().toISOString(),

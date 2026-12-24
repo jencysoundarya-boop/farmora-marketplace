@@ -8,6 +8,7 @@ interface ScreenHeaderProps {
   subtitle?: string;
   showBack?: boolean;
   rightAction?: React.ReactNode;
+  tone?: 'forest' | 'light';
 }
 
 export function ScreenHeader({
@@ -15,16 +16,20 @@ export function ScreenHeader({
   subtitle,
   showBack = false,
   rightAction,
+  tone = 'forest',
 }: ScreenHeaderProps) {
   const router = useRouter();
   const { colors, spacing, typography } = FarmoraTheme;
+  const isLight = tone === 'light';
 
   return (
     <View
       style={[
         styles.header,
         {
-          backgroundColor: colors.forestGreen,
+          backgroundColor: isLight ? colors.cream : colors.forestGreen,
+          borderBottomWidth: isLight ? 1 : 0,
+          borderBottomColor: '#E5E5E5',
           paddingHorizontal: spacing.lg,
           paddingVertical: spacing.md,
           gap: spacing.md,
@@ -36,12 +41,22 @@ export function ScreenHeader({
           onPress={() => router.back()}
           style={({ pressed }) => [
             styles.backButton,
-            { backgroundColor: 'rgba(255,255,255,0.14)' },
+            {
+              backgroundColor: isLight
+                ? colors.white
+                : 'rgba(255,255,255,0.14)',
+              borderWidth: isLight ? 1 : 0,
+              borderColor: '#E5E5E5',
+            },
             pressed && { opacity: 0.75 },
           ]}
           hitSlop={8}
         >
-          <Ionicons name="arrow-back" size={20} color={colors.white} />
+          <Ionicons
+            name="arrow-back"
+            size={19}
+            color={isLight ? '#212121' : colors.white}
+          />
         </Pressable>
       ) : null}
 
@@ -49,8 +64,8 @@ export function ScreenHeader({
         <Text
           numberOfLines={1}
           style={{
-            color: colors.white,
-            fontSize: typography.fontSize.xl,
+            color: isLight ? '#212121' : colors.white,
+            fontSize: typography.fontSize.lg,
             fontWeight: typography.fontWeight.bold,
           }}
         >
@@ -60,7 +75,7 @@ export function ScreenHeader({
           <Text
             numberOfLines={1}
             style={{
-              color: colors.sageGreen,
+              color: isLight ? '#757575' : colors.sageGreen,
               fontSize: typography.fontSize.xs,
             }}
           >

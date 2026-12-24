@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -7,22 +7,29 @@ import { FarmoraButton } from '@/components/ui/FarmoraButton';
 import { FarmoraLogo } from '@/components/ui/FarmoraLogo';
 import { useAuthStore } from '@/store/useAuthStore';
 import { FarmoraTheme } from '@/theme/farmora';
+import {
+  FARMORA_BADGE_IMAGES,
+  FARMORA_PROMO_BANNERS,
+} from '@/utils/brand-assets';
 
 const SLIDES = [
   {
-    icon: 'leaf-outline' as const,
+    image: FARMORA_PROMO_BANNERS[0].image,
+    contentFit: 'cover' as const,
     title: 'Direct From Local Farms',
     description:
       'Shop morning-harvested vegetables, greens, fruits, and farm dairy directly from verified regional growers.',
   },
   {
-    icon: 'basket-outline' as const,
+    image: FARMORA_BADGE_IMAGES.vegetables,
+    contentFit: 'contain' as const,
     title: 'Multi-Farm Basket, One Delivery',
     description:
       'Combine fresh produce from multiple farms in a single checkout with transparent farm-gate pricing in INR.',
   },
   {
-    icon: 'bicycle-outline' as const,
+    image: FARMORA_PROMO_BANNERS[1].image,
+    contentFit: 'cover' as const,
     title: 'Track Every Step Home',
     description:
       'Follow your harvest from farm packing to doorstep delivery with live status updates at every stage.',
@@ -70,20 +77,18 @@ export function OnboardingScreen() {
           style={[
             styles.illustration,
             {
-              backgroundColor: colors.cream,
+              backgroundColor: colors.white,
               borderColor: colors.sageGreen,
               borderRadius: radii.xl,
+              overflow: 'hidden',
             },
           ]}
         >
-          <View
-            style={[
-              styles.iconRing,
-              { backgroundColor: colors.sageGreen },
-            ]}
-          >
-            <Ionicons name={slide.icon} size={60} color={colors.forestGreen} />
-          </View>
+          <Image
+            source={slide.image}
+            style={{ width: '100%', height: '100%' }}
+            contentFit={slide.contentFit}
+          />
         </View>
 
         <View style={{ gap: spacing.sm, marginTop: spacing['2xl'] }}>
@@ -166,16 +171,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   illustration: {
-    width: 220,
-    height: 220,
+    width: 280,
+    height: 280,
     borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconRing: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
     alignItems: 'center',
     justifyContent: 'center',
   },

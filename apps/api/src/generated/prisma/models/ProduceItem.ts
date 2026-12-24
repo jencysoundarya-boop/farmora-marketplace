@@ -32,6 +32,7 @@ export type ProduceItemAvgAggregateOutputType = {
   availableQty: runtime.Decimal | null
   lowStockThreshold: runtime.Decimal | null
   minOrderQty: runtime.Decimal | null
+  maxOrderQty: runtime.Decimal | null
 }
 
 export type ProduceItemSumAggregateOutputType = {
@@ -40,6 +41,7 @@ export type ProduceItemSumAggregateOutputType = {
   availableQty: runtime.Decimal | null
   lowStockThreshold: runtime.Decimal | null
   minOrderQty: runtime.Decimal | null
+  maxOrderQty: runtime.Decimal | null
 }
 
 export type ProduceItemMinAggregateOutputType = {
@@ -56,6 +58,7 @@ export type ProduceItemMinAggregateOutputType = {
   availableQty: runtime.Decimal | null
   lowStockThreshold: runtime.Decimal | null
   minOrderQty: runtime.Decimal | null
+  maxOrderQty: runtime.Decimal | null
   isOrganic: boolean | null
   isAvailable: boolean | null
   isDeleted: boolean | null
@@ -80,6 +83,7 @@ export type ProduceItemMaxAggregateOutputType = {
   availableQty: runtime.Decimal | null
   lowStockThreshold: runtime.Decimal | null
   minOrderQty: runtime.Decimal | null
+  maxOrderQty: runtime.Decimal | null
   isOrganic: boolean | null
   isAvailable: boolean | null
   isDeleted: boolean | null
@@ -104,6 +108,7 @@ export type ProduceItemCountAggregateOutputType = {
   availableQty: number
   lowStockThreshold: number
   minOrderQty: number
+  maxOrderQty: number
   isOrganic: number
   isAvailable: number
   isDeleted: number
@@ -123,6 +128,7 @@ export type ProduceItemAvgAggregateInputType = {
   availableQty?: true
   lowStockThreshold?: true
   minOrderQty?: true
+  maxOrderQty?: true
 }
 
 export type ProduceItemSumAggregateInputType = {
@@ -131,6 +137,7 @@ export type ProduceItemSumAggregateInputType = {
   availableQty?: true
   lowStockThreshold?: true
   minOrderQty?: true
+  maxOrderQty?: true
 }
 
 export type ProduceItemMinAggregateInputType = {
@@ -147,6 +154,7 @@ export type ProduceItemMinAggregateInputType = {
   availableQty?: true
   lowStockThreshold?: true
   minOrderQty?: true
+  maxOrderQty?: true
   isOrganic?: true
   isAvailable?: true
   isDeleted?: true
@@ -171,6 +179,7 @@ export type ProduceItemMaxAggregateInputType = {
   availableQty?: true
   lowStockThreshold?: true
   minOrderQty?: true
+  maxOrderQty?: true
   isOrganic?: true
   isAvailable?: true
   isDeleted?: true
@@ -195,6 +204,7 @@ export type ProduceItemCountAggregateInputType = {
   availableQty?: true
   lowStockThreshold?: true
   minOrderQty?: true
+  maxOrderQty?: true
   isOrganic?: true
   isAvailable?: true
   isDeleted?: true
@@ -307,6 +317,7 @@ export type ProduceItemGroupByOutputType = {
   availableQty: runtime.Decimal
   lowStockThreshold: runtime.Decimal
   minOrderQty: runtime.Decimal | null
+  maxOrderQty: runtime.Decimal | null
   isOrganic: boolean
   isAvailable: boolean
   isDeleted: boolean
@@ -355,6 +366,7 @@ export type ProduceItemWhereInput = {
   availableQty?: Prisma.DecimalFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.DecimalNullableFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.DecimalNullableFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFilter<"ProduceItem"> | boolean
   isAvailable?: Prisma.BoolFilter<"ProduceItem"> | boolean
   isDeleted?: Prisma.BoolFilter<"ProduceItem"> | boolean
@@ -368,6 +380,8 @@ export type ProduceItemWhereInput = {
   cartItems?: Prisma.CartItemListRelationFilter
   orderItems?: Prisma.OrderItemListRelationFilter
   stockLogs?: Prisma.ProduceStockLogListRelationFilter
+  quantityOptions?: Prisma.ProduceQuantityOptionListRelationFilter
+  couponProducts?: Prisma.CouponProductListRelationFilter
 }
 
 export type ProduceItemOrderByWithRelationInput = {
@@ -384,6 +398,7 @@ export type ProduceItemOrderByWithRelationInput = {
   availableQty?: Prisma.SortOrder
   lowStockThreshold?: Prisma.SortOrder
   minOrderQty?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxOrderQty?: Prisma.SortOrderInput | Prisma.SortOrder
   isOrganic?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
@@ -397,6 +412,8 @@ export type ProduceItemOrderByWithRelationInput = {
   cartItems?: Prisma.CartItemOrderByRelationAggregateInput
   orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
   stockLogs?: Prisma.ProduceStockLogOrderByRelationAggregateInput
+  quantityOptions?: Prisma.ProduceQuantityOptionOrderByRelationAggregateInput
+  couponProducts?: Prisma.CouponProductOrderByRelationAggregateInput
 }
 
 export type ProduceItemWhereUniqueInput = Prisma.AtLeast<{
@@ -416,6 +433,7 @@ export type ProduceItemWhereUniqueInput = Prisma.AtLeast<{
   availableQty?: Prisma.DecimalFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.DecimalNullableFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.DecimalNullableFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFilter<"ProduceItem"> | boolean
   isAvailable?: Prisma.BoolFilter<"ProduceItem"> | boolean
   isDeleted?: Prisma.BoolFilter<"ProduceItem"> | boolean
@@ -429,6 +447,8 @@ export type ProduceItemWhereUniqueInput = Prisma.AtLeast<{
   cartItems?: Prisma.CartItemListRelationFilter
   orderItems?: Prisma.OrderItemListRelationFilter
   stockLogs?: Prisma.ProduceStockLogListRelationFilter
+  quantityOptions?: Prisma.ProduceQuantityOptionListRelationFilter
+  couponProducts?: Prisma.CouponProductListRelationFilter
 }, "id" | "slug">
 
 export type ProduceItemOrderByWithAggregationInput = {
@@ -445,6 +465,7 @@ export type ProduceItemOrderByWithAggregationInput = {
   availableQty?: Prisma.SortOrder
   lowStockThreshold?: Prisma.SortOrder
   minOrderQty?: Prisma.SortOrderInput | Prisma.SortOrder
+  maxOrderQty?: Prisma.SortOrderInput | Prisma.SortOrder
   isOrganic?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
@@ -478,6 +499,7 @@ export type ProduceItemScalarWhereWithAggregatesInput = {
   availableQty?: Prisma.DecimalWithAggregatesFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalWithAggregatesFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.DecimalNullableWithAggregatesFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.DecimalNullableWithAggregatesFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolWithAggregatesFilter<"ProduceItem"> | boolean
   isAvailable?: Prisma.BoolWithAggregatesFilter<"ProduceItem"> | boolean
   isDeleted?: Prisma.BoolWithAggregatesFilter<"ProduceItem"> | boolean
@@ -502,6 +524,7 @@ export type ProduceItemCreateInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -515,6 +538,8 @@ export type ProduceItemCreateInput = {
   cartItems?: Prisma.CartItemCreateNestedManyWithoutProduceItemInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutProduceItemInput
   stockLogs?: Prisma.ProduceStockLogCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductCreateNestedManyWithoutProduceItemInput
 }
 
 export type ProduceItemUncheckedCreateInput = {
@@ -531,6 +556,7 @@ export type ProduceItemUncheckedCreateInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -543,6 +569,8 @@ export type ProduceItemUncheckedCreateInput = {
   cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutProduceItemInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProduceItemInput
   stockLogs?: Prisma.ProduceStockLogUncheckedCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductUncheckedCreateNestedManyWithoutProduceItemInput
 }
 
 export type ProduceItemUpdateInput = {
@@ -558,6 +586,7 @@ export type ProduceItemUpdateInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -571,6 +600,8 @@ export type ProduceItemUpdateInput = {
   cartItems?: Prisma.CartItemUpdateManyWithoutProduceItemNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutProduceItemNestedInput
   stockLogs?: Prisma.ProduceStockLogUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemUncheckedUpdateInput = {
@@ -587,6 +618,7 @@ export type ProduceItemUncheckedUpdateInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -599,6 +631,8 @@ export type ProduceItemUncheckedUpdateInput = {
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutProduceItemNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProduceItemNestedInput
   stockLogs?: Prisma.ProduceStockLogUncheckedUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUncheckedUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemCreateManyInput = {
@@ -615,6 +649,7 @@ export type ProduceItemCreateManyInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -639,6 +674,7 @@ export type ProduceItemUpdateManyMutationInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -664,6 +700,7 @@ export type ProduceItemUncheckedUpdateManyInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -699,6 +736,7 @@ export type ProduceItemCountOrderByAggregateInput = {
   availableQty?: Prisma.SortOrder
   lowStockThreshold?: Prisma.SortOrder
   minOrderQty?: Prisma.SortOrder
+  maxOrderQty?: Prisma.SortOrder
   isOrganic?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
@@ -716,6 +754,7 @@ export type ProduceItemAvgOrderByAggregateInput = {
   availableQty?: Prisma.SortOrder
   lowStockThreshold?: Prisma.SortOrder
   minOrderQty?: Prisma.SortOrder
+  maxOrderQty?: Prisma.SortOrder
 }
 
 export type ProduceItemMaxOrderByAggregateInput = {
@@ -732,6 +771,7 @@ export type ProduceItemMaxOrderByAggregateInput = {
   availableQty?: Prisma.SortOrder
   lowStockThreshold?: Prisma.SortOrder
   minOrderQty?: Prisma.SortOrder
+  maxOrderQty?: Prisma.SortOrder
   isOrganic?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
@@ -756,6 +796,7 @@ export type ProduceItemMinOrderByAggregateInput = {
   availableQty?: Prisma.SortOrder
   lowStockThreshold?: Prisma.SortOrder
   minOrderQty?: Prisma.SortOrder
+  maxOrderQty?: Prisma.SortOrder
   isOrganic?: Prisma.SortOrder
   isAvailable?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
@@ -772,6 +813,7 @@ export type ProduceItemSumOrderByAggregateInput = {
   availableQty?: Prisma.SortOrder
   lowStockThreshold?: Prisma.SortOrder
   minOrderQty?: Prisma.SortOrder
+  maxOrderQty?: Prisma.SortOrder
 }
 
 export type ProduceItemScalarRelationFilter = {
@@ -846,6 +888,20 @@ export type ProduceItemUpdateimageUrlsInput = {
   push?: string | string[]
 }
 
+export type ProduceItemCreateNestedOneWithoutQuantityOptionsInput = {
+  create?: Prisma.XOR<Prisma.ProduceItemCreateWithoutQuantityOptionsInput, Prisma.ProduceItemUncheckedCreateWithoutQuantityOptionsInput>
+  connectOrCreate?: Prisma.ProduceItemCreateOrConnectWithoutQuantityOptionsInput
+  connect?: Prisma.ProduceItemWhereUniqueInput
+}
+
+export type ProduceItemUpdateOneRequiredWithoutQuantityOptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProduceItemCreateWithoutQuantityOptionsInput, Prisma.ProduceItemUncheckedCreateWithoutQuantityOptionsInput>
+  connectOrCreate?: Prisma.ProduceItemCreateOrConnectWithoutQuantityOptionsInput
+  upsert?: Prisma.ProduceItemUpsertWithoutQuantityOptionsInput
+  connect?: Prisma.ProduceItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProduceItemUpdateToOneWithWhereWithoutQuantityOptionsInput, Prisma.ProduceItemUpdateWithoutQuantityOptionsInput>, Prisma.ProduceItemUncheckedUpdateWithoutQuantityOptionsInput>
+}
+
 export type ProduceItemCreateNestedOneWithoutStockLogsInput = {
   create?: Prisma.XOR<Prisma.ProduceItemCreateWithoutStockLogsInput, Prisma.ProduceItemUncheckedCreateWithoutStockLogsInput>
   connectOrCreate?: Prisma.ProduceItemCreateOrConnectWithoutStockLogsInput
@@ -872,6 +928,20 @@ export type ProduceItemUpdateOneRequiredWithoutCartItemsNestedInput = {
   upsert?: Prisma.ProduceItemUpsertWithoutCartItemsInput
   connect?: Prisma.ProduceItemWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProduceItemUpdateToOneWithWhereWithoutCartItemsInput, Prisma.ProduceItemUpdateWithoutCartItemsInput>, Prisma.ProduceItemUncheckedUpdateWithoutCartItemsInput>
+}
+
+export type ProduceItemCreateNestedOneWithoutCouponProductsInput = {
+  create?: Prisma.XOR<Prisma.ProduceItemCreateWithoutCouponProductsInput, Prisma.ProduceItemUncheckedCreateWithoutCouponProductsInput>
+  connectOrCreate?: Prisma.ProduceItemCreateOrConnectWithoutCouponProductsInput
+  connect?: Prisma.ProduceItemWhereUniqueInput
+}
+
+export type ProduceItemUpdateOneRequiredWithoutCouponProductsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProduceItemCreateWithoutCouponProductsInput, Prisma.ProduceItemUncheckedCreateWithoutCouponProductsInput>
+  connectOrCreate?: Prisma.ProduceItemCreateOrConnectWithoutCouponProductsInput
+  upsert?: Prisma.ProduceItemUpsertWithoutCouponProductsInput
+  connect?: Prisma.ProduceItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProduceItemUpdateToOneWithWhereWithoutCouponProductsInput, Prisma.ProduceItemUpdateWithoutCouponProductsInput>, Prisma.ProduceItemUncheckedUpdateWithoutCouponProductsInput>
 }
 
 export type ProduceItemCreateNestedOneWithoutOrderItemsInput = {
@@ -901,6 +971,7 @@ export type ProduceItemCreateWithoutFarmerInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -913,6 +984,8 @@ export type ProduceItemCreateWithoutFarmerInput = {
   cartItems?: Prisma.CartItemCreateNestedManyWithoutProduceItemInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutProduceItemInput
   stockLogs?: Prisma.ProduceStockLogCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductCreateNestedManyWithoutProduceItemInput
 }
 
 export type ProduceItemUncheckedCreateWithoutFarmerInput = {
@@ -928,6 +1001,7 @@ export type ProduceItemUncheckedCreateWithoutFarmerInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -940,6 +1014,8 @@ export type ProduceItemUncheckedCreateWithoutFarmerInput = {
   cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutProduceItemInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProduceItemInput
   stockLogs?: Prisma.ProduceStockLogUncheckedCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductUncheckedCreateNestedManyWithoutProduceItemInput
 }
 
 export type ProduceItemCreateOrConnectWithoutFarmerInput = {
@@ -985,6 +1061,7 @@ export type ProduceItemScalarWhereInput = {
   availableQty?: Prisma.DecimalFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.DecimalNullableFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.DecimalNullableFilter<"ProduceItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFilter<"ProduceItem"> | boolean
   isAvailable?: Prisma.BoolFilter<"ProduceItem"> | boolean
   isDeleted?: Prisma.BoolFilter<"ProduceItem"> | boolean
@@ -994,6 +1071,142 @@ export type ProduceItemScalarWhereInput = {
   imageUrls?: Prisma.StringNullableListFilter<"ProduceItem">
   createdAt?: Prisma.DateTimeFilter<"ProduceItem"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProduceItem"> | Date | string
+}
+
+export type ProduceItemCreateWithoutQuantityOptionsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  category: $Enums.ProduceCategory
+  subcategory?: string | null
+  unit?: $Enums.ProduceUnit
+  priceInr: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isOrganic?: boolean
+  isAvailable?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  harvestedAt?: Date | string | null
+  imageUrl?: string | null
+  imageUrls?: Prisma.ProduceItemCreateimageUrlsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  farmer: Prisma.FarmerProfileCreateNestedOneWithoutProduceItemsInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutProduceItemInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutProduceItemInput
+  stockLogs?: Prisma.ProduceStockLogCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductCreateNestedManyWithoutProduceItemInput
+}
+
+export type ProduceItemUncheckedCreateWithoutQuantityOptionsInput = {
+  id?: string
+  farmerId: string
+  name: string
+  slug: string
+  description?: string | null
+  category: $Enums.ProduceCategory
+  subcategory?: string | null
+  unit?: $Enums.ProduceUnit
+  priceInr: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isOrganic?: boolean
+  isAvailable?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  harvestedAt?: Date | string | null
+  imageUrl?: string | null
+  imageUrls?: Prisma.ProduceItemCreateimageUrlsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutProduceItemInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProduceItemInput
+  stockLogs?: Prisma.ProduceStockLogUncheckedCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductUncheckedCreateNestedManyWithoutProduceItemInput
+}
+
+export type ProduceItemCreateOrConnectWithoutQuantityOptionsInput = {
+  where: Prisma.ProduceItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProduceItemCreateWithoutQuantityOptionsInput, Prisma.ProduceItemUncheckedCreateWithoutQuantityOptionsInput>
+}
+
+export type ProduceItemUpsertWithoutQuantityOptionsInput = {
+  update: Prisma.XOR<Prisma.ProduceItemUpdateWithoutQuantityOptionsInput, Prisma.ProduceItemUncheckedUpdateWithoutQuantityOptionsInput>
+  create: Prisma.XOR<Prisma.ProduceItemCreateWithoutQuantityOptionsInput, Prisma.ProduceItemUncheckedCreateWithoutQuantityOptionsInput>
+  where?: Prisma.ProduceItemWhereInput
+}
+
+export type ProduceItemUpdateToOneWithWhereWithoutQuantityOptionsInput = {
+  where?: Prisma.ProduceItemWhereInput
+  data: Prisma.XOR<Prisma.ProduceItemUpdateWithoutQuantityOptionsInput, Prisma.ProduceItemUncheckedUpdateWithoutQuantityOptionsInput>
+}
+
+export type ProduceItemUpdateWithoutQuantityOptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumProduceCategoryFieldUpdateOperationsInput | $Enums.ProduceCategory
+  subcategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unit?: Prisma.EnumProduceUnitFieldUpdateOperationsInput | $Enums.ProduceUnit
+  priceInr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  harvestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrls?: Prisma.ProduceItemUpdateimageUrlsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  farmer?: Prisma.FarmerProfileUpdateOneRequiredWithoutProduceItemsNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutProduceItemNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutProduceItemNestedInput
+  stockLogs?: Prisma.ProduceStockLogUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUpdateManyWithoutProduceItemNestedInput
+}
+
+export type ProduceItemUncheckedUpdateWithoutQuantityOptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  farmerId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumProduceCategoryFieldUpdateOperationsInput | $Enums.ProduceCategory
+  subcategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unit?: Prisma.EnumProduceUnitFieldUpdateOperationsInput | $Enums.ProduceUnit
+  priceInr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  harvestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrls?: Prisma.ProduceItemUpdateimageUrlsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutProduceItemNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProduceItemNestedInput
+  stockLogs?: Prisma.ProduceStockLogUncheckedUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUncheckedUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemCreateWithoutStockLogsInput = {
@@ -1009,6 +1222,7 @@ export type ProduceItemCreateWithoutStockLogsInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1021,6 +1235,8 @@ export type ProduceItemCreateWithoutStockLogsInput = {
   farmer: Prisma.FarmerProfileCreateNestedOneWithoutProduceItemsInput
   cartItems?: Prisma.CartItemCreateNestedManyWithoutProduceItemInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductCreateNestedManyWithoutProduceItemInput
 }
 
 export type ProduceItemUncheckedCreateWithoutStockLogsInput = {
@@ -1037,6 +1253,7 @@ export type ProduceItemUncheckedCreateWithoutStockLogsInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1048,6 +1265,8 @@ export type ProduceItemUncheckedCreateWithoutStockLogsInput = {
   updatedAt?: Date | string
   cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutProduceItemInput
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductUncheckedCreateNestedManyWithoutProduceItemInput
 }
 
 export type ProduceItemCreateOrConnectWithoutStockLogsInput = {
@@ -1079,6 +1298,7 @@ export type ProduceItemUpdateWithoutStockLogsInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1091,6 +1311,8 @@ export type ProduceItemUpdateWithoutStockLogsInput = {
   farmer?: Prisma.FarmerProfileUpdateOneRequiredWithoutProduceItemsNestedInput
   cartItems?: Prisma.CartItemUpdateManyWithoutProduceItemNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemUncheckedUpdateWithoutStockLogsInput = {
@@ -1107,6 +1329,7 @@ export type ProduceItemUncheckedUpdateWithoutStockLogsInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1118,6 +1341,8 @@ export type ProduceItemUncheckedUpdateWithoutStockLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutProduceItemNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUncheckedUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemCreateWithoutCartItemsInput = {
@@ -1133,6 +1358,7 @@ export type ProduceItemCreateWithoutCartItemsInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1145,6 +1371,8 @@ export type ProduceItemCreateWithoutCartItemsInput = {
   farmer: Prisma.FarmerProfileCreateNestedOneWithoutProduceItemsInput
   orderItems?: Prisma.OrderItemCreateNestedManyWithoutProduceItemInput
   stockLogs?: Prisma.ProduceStockLogCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductCreateNestedManyWithoutProduceItemInput
 }
 
 export type ProduceItemUncheckedCreateWithoutCartItemsInput = {
@@ -1161,6 +1389,7 @@ export type ProduceItemUncheckedCreateWithoutCartItemsInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1172,6 +1401,8 @@ export type ProduceItemUncheckedCreateWithoutCartItemsInput = {
   updatedAt?: Date | string
   orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProduceItemInput
   stockLogs?: Prisma.ProduceStockLogUncheckedCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductUncheckedCreateNestedManyWithoutProduceItemInput
 }
 
 export type ProduceItemCreateOrConnectWithoutCartItemsInput = {
@@ -1203,6 +1434,7 @@ export type ProduceItemUpdateWithoutCartItemsInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1215,6 +1447,8 @@ export type ProduceItemUpdateWithoutCartItemsInput = {
   farmer?: Prisma.FarmerProfileUpdateOneRequiredWithoutProduceItemsNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutProduceItemNestedInput
   stockLogs?: Prisma.ProduceStockLogUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemUncheckedUpdateWithoutCartItemsInput = {
@@ -1231,6 +1465,7 @@ export type ProduceItemUncheckedUpdateWithoutCartItemsInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1242,6 +1477,144 @@ export type ProduceItemUncheckedUpdateWithoutCartItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProduceItemNestedInput
   stockLogs?: Prisma.ProduceStockLogUncheckedUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUncheckedUpdateManyWithoutProduceItemNestedInput
+}
+
+export type ProduceItemCreateWithoutCouponProductsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  category: $Enums.ProduceCategory
+  subcategory?: string | null
+  unit?: $Enums.ProduceUnit
+  priceInr: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isOrganic?: boolean
+  isAvailable?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  harvestedAt?: Date | string | null
+  imageUrl?: string | null
+  imageUrls?: Prisma.ProduceItemCreateimageUrlsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  farmer: Prisma.FarmerProfileCreateNestedOneWithoutProduceItemsInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutProduceItemInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutProduceItemInput
+  stockLogs?: Prisma.ProduceStockLogCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionCreateNestedManyWithoutProduceItemInput
+}
+
+export type ProduceItemUncheckedCreateWithoutCouponProductsInput = {
+  id?: string
+  farmerId: string
+  name: string
+  slug: string
+  description?: string | null
+  category: $Enums.ProduceCategory
+  subcategory?: string | null
+  unit?: $Enums.ProduceUnit
+  priceInr: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isOrganic?: boolean
+  isAvailable?: boolean
+  isDeleted?: boolean
+  deletedAt?: Date | string | null
+  harvestedAt?: Date | string | null
+  imageUrl?: string | null
+  imageUrls?: Prisma.ProduceItemCreateimageUrlsInput | string[]
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutProduceItemInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProduceItemInput
+  stockLogs?: Prisma.ProduceStockLogUncheckedCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedCreateNestedManyWithoutProduceItemInput
+}
+
+export type ProduceItemCreateOrConnectWithoutCouponProductsInput = {
+  where: Prisma.ProduceItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProduceItemCreateWithoutCouponProductsInput, Prisma.ProduceItemUncheckedCreateWithoutCouponProductsInput>
+}
+
+export type ProduceItemUpsertWithoutCouponProductsInput = {
+  update: Prisma.XOR<Prisma.ProduceItemUpdateWithoutCouponProductsInput, Prisma.ProduceItemUncheckedUpdateWithoutCouponProductsInput>
+  create: Prisma.XOR<Prisma.ProduceItemCreateWithoutCouponProductsInput, Prisma.ProduceItemUncheckedCreateWithoutCouponProductsInput>
+  where?: Prisma.ProduceItemWhereInput
+}
+
+export type ProduceItemUpdateToOneWithWhereWithoutCouponProductsInput = {
+  where?: Prisma.ProduceItemWhereInput
+  data: Prisma.XOR<Prisma.ProduceItemUpdateWithoutCouponProductsInput, Prisma.ProduceItemUncheckedUpdateWithoutCouponProductsInput>
+}
+
+export type ProduceItemUpdateWithoutCouponProductsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumProduceCategoryFieldUpdateOperationsInput | $Enums.ProduceCategory
+  subcategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unit?: Prisma.EnumProduceUnitFieldUpdateOperationsInput | $Enums.ProduceUnit
+  priceInr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  harvestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrls?: Prisma.ProduceItemUpdateimageUrlsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  farmer?: Prisma.FarmerProfileUpdateOneRequiredWithoutProduceItemsNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutProduceItemNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutProduceItemNestedInput
+  stockLogs?: Prisma.ProduceStockLogUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUpdateManyWithoutProduceItemNestedInput
+}
+
+export type ProduceItemUncheckedUpdateWithoutCouponProductsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  farmerId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  category?: Prisma.EnumProduceCategoryFieldUpdateOperationsInput | $Enums.ProduceCategory
+  subcategory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  unit?: Prisma.EnumProduceUnitFieldUpdateOperationsInput | $Enums.ProduceUnit
+  priceInr?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountPercent?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  harvestedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrls?: Prisma.ProduceItemUpdateimageUrlsInput | string[]
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutProduceItemNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProduceItemNestedInput
+  stockLogs?: Prisma.ProduceStockLogUncheckedUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemCreateWithoutOrderItemsInput = {
@@ -1257,6 +1630,7 @@ export type ProduceItemCreateWithoutOrderItemsInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1269,6 +1643,8 @@ export type ProduceItemCreateWithoutOrderItemsInput = {
   farmer: Prisma.FarmerProfileCreateNestedOneWithoutProduceItemsInput
   cartItems?: Prisma.CartItemCreateNestedManyWithoutProduceItemInput
   stockLogs?: Prisma.ProduceStockLogCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductCreateNestedManyWithoutProduceItemInput
 }
 
 export type ProduceItemUncheckedCreateWithoutOrderItemsInput = {
@@ -1285,6 +1661,7 @@ export type ProduceItemUncheckedCreateWithoutOrderItemsInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1296,6 +1673,8 @@ export type ProduceItemUncheckedCreateWithoutOrderItemsInput = {
   updatedAt?: Date | string
   cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutProduceItemInput
   stockLogs?: Prisma.ProduceStockLogUncheckedCreateNestedManyWithoutProduceItemInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedCreateNestedManyWithoutProduceItemInput
+  couponProducts?: Prisma.CouponProductUncheckedCreateNestedManyWithoutProduceItemInput
 }
 
 export type ProduceItemCreateOrConnectWithoutOrderItemsInput = {
@@ -1327,6 +1706,7 @@ export type ProduceItemUpdateWithoutOrderItemsInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1339,6 +1719,8 @@ export type ProduceItemUpdateWithoutOrderItemsInput = {
   farmer?: Prisma.FarmerProfileUpdateOneRequiredWithoutProduceItemsNestedInput
   cartItems?: Prisma.CartItemUpdateManyWithoutProduceItemNestedInput
   stockLogs?: Prisma.ProduceStockLogUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemUncheckedUpdateWithoutOrderItemsInput = {
@@ -1355,6 +1737,7 @@ export type ProduceItemUncheckedUpdateWithoutOrderItemsInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1366,6 +1749,8 @@ export type ProduceItemUncheckedUpdateWithoutOrderItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutProduceItemNestedInput
   stockLogs?: Prisma.ProduceStockLogUncheckedUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUncheckedUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemCreateManyFarmerInput = {
@@ -1381,6 +1766,7 @@ export type ProduceItemCreateManyFarmerInput = {
   availableQty: runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1405,6 +1791,7 @@ export type ProduceItemUpdateWithoutFarmerInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1417,6 +1804,8 @@ export type ProduceItemUpdateWithoutFarmerInput = {
   cartItems?: Prisma.CartItemUpdateManyWithoutProduceItemNestedInput
   orderItems?: Prisma.OrderItemUpdateManyWithoutProduceItemNestedInput
   stockLogs?: Prisma.ProduceStockLogUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemUncheckedUpdateWithoutFarmerInput = {
@@ -1432,6 +1821,7 @@ export type ProduceItemUncheckedUpdateWithoutFarmerInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1444,6 +1834,8 @@ export type ProduceItemUncheckedUpdateWithoutFarmerInput = {
   cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutProduceItemNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProduceItemNestedInput
   stockLogs?: Prisma.ProduceStockLogUncheckedUpdateManyWithoutProduceItemNestedInput
+  quantityOptions?: Prisma.ProduceQuantityOptionUncheckedUpdateManyWithoutProduceItemNestedInput
+  couponProducts?: Prisma.CouponProductUncheckedUpdateManyWithoutProduceItemNestedInput
 }
 
 export type ProduceItemUncheckedUpdateManyWithoutFarmerInput = {
@@ -1459,6 +1851,7 @@ export type ProduceItemUncheckedUpdateManyWithoutFarmerInput = {
   availableQty?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   lowStockThreshold?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   minOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  maxOrderQty?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   isOrganic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isAvailable?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1479,12 +1872,16 @@ export type ProduceItemCountOutputType = {
   cartItems: number
   orderItems: number
   stockLogs: number
+  quantityOptions: number
+  couponProducts: number
 }
 
 export type ProduceItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cartItems?: boolean | ProduceItemCountOutputTypeCountCartItemsArgs
   orderItems?: boolean | ProduceItemCountOutputTypeCountOrderItemsArgs
   stockLogs?: boolean | ProduceItemCountOutputTypeCountStockLogsArgs
+  quantityOptions?: boolean | ProduceItemCountOutputTypeCountQuantityOptionsArgs
+  couponProducts?: boolean | ProduceItemCountOutputTypeCountCouponProductsArgs
 }
 
 /**
@@ -1518,6 +1915,20 @@ export type ProduceItemCountOutputTypeCountStockLogsArgs<ExtArgs extends runtime
   where?: Prisma.ProduceStockLogWhereInput
 }
 
+/**
+ * ProduceItemCountOutputType without action
+ */
+export type ProduceItemCountOutputTypeCountQuantityOptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProduceQuantityOptionWhereInput
+}
+
+/**
+ * ProduceItemCountOutputType without action
+ */
+export type ProduceItemCountOutputTypeCountCouponProductsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CouponProductWhereInput
+}
+
 
 export type ProduceItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1533,6 +1944,7 @@ export type ProduceItemSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   availableQty?: boolean
   lowStockThreshold?: boolean
   minOrderQty?: boolean
+  maxOrderQty?: boolean
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1546,6 +1958,8 @@ export type ProduceItemSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   cartItems?: boolean | Prisma.ProduceItem$cartItemsArgs<ExtArgs>
   orderItems?: boolean | Prisma.ProduceItem$orderItemsArgs<ExtArgs>
   stockLogs?: boolean | Prisma.ProduceItem$stockLogsArgs<ExtArgs>
+  quantityOptions?: boolean | Prisma.ProduceItem$quantityOptionsArgs<ExtArgs>
+  couponProducts?: boolean | Prisma.ProduceItem$couponProductsArgs<ExtArgs>
   _count?: boolean | Prisma.ProduceItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["produceItem"]>
 
@@ -1563,6 +1977,7 @@ export type ProduceItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   availableQty?: boolean
   lowStockThreshold?: boolean
   minOrderQty?: boolean
+  maxOrderQty?: boolean
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1589,6 +2004,7 @@ export type ProduceItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   availableQty?: boolean
   lowStockThreshold?: boolean
   minOrderQty?: boolean
+  maxOrderQty?: boolean
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1615,6 +2031,7 @@ export type ProduceItemSelectScalar = {
   availableQty?: boolean
   lowStockThreshold?: boolean
   minOrderQty?: boolean
+  maxOrderQty?: boolean
   isOrganic?: boolean
   isAvailable?: boolean
   isDeleted?: boolean
@@ -1626,12 +2043,14 @@ export type ProduceItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProduceItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "farmerId" | "name" | "slug" | "description" | "category" | "subcategory" | "unit" | "priceInr" | "discountPercent" | "availableQty" | "lowStockThreshold" | "minOrderQty" | "isOrganic" | "isAvailable" | "isDeleted" | "deletedAt" | "harvestedAt" | "imageUrl" | "imageUrls" | "createdAt" | "updatedAt", ExtArgs["result"]["produceItem"]>
+export type ProduceItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "farmerId" | "name" | "slug" | "description" | "category" | "subcategory" | "unit" | "priceInr" | "discountPercent" | "availableQty" | "lowStockThreshold" | "minOrderQty" | "maxOrderQty" | "isOrganic" | "isAvailable" | "isDeleted" | "deletedAt" | "harvestedAt" | "imageUrl" | "imageUrls" | "createdAt" | "updatedAt", ExtArgs["result"]["produceItem"]>
 export type ProduceItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   farmer?: boolean | Prisma.FarmerProfileDefaultArgs<ExtArgs>
   cartItems?: boolean | Prisma.ProduceItem$cartItemsArgs<ExtArgs>
   orderItems?: boolean | Prisma.ProduceItem$orderItemsArgs<ExtArgs>
   stockLogs?: boolean | Prisma.ProduceItem$stockLogsArgs<ExtArgs>
+  quantityOptions?: boolean | Prisma.ProduceItem$quantityOptionsArgs<ExtArgs>
+  couponProducts?: boolean | Prisma.ProduceItem$couponProductsArgs<ExtArgs>
   _count?: boolean | Prisma.ProduceItemCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProduceItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1648,6 +2067,8 @@ export type $ProduceItemPayload<ExtArgs extends runtime.Types.Extensions.Interna
     cartItems: Prisma.$CartItemPayload<ExtArgs>[]
     orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
     stockLogs: Prisma.$ProduceStockLogPayload<ExtArgs>[]
+    quantityOptions: Prisma.$ProduceQuantityOptionPayload<ExtArgs>[]
+    couponProducts: Prisma.$CouponProductPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1663,6 +2084,7 @@ export type $ProduceItemPayload<ExtArgs extends runtime.Types.Extensions.Interna
     availableQty: runtime.Decimal
     lowStockThreshold: runtime.Decimal
     minOrderQty: runtime.Decimal | null
+    maxOrderQty: runtime.Decimal | null
     isOrganic: boolean
     isAvailable: boolean
     isDeleted: boolean
@@ -2070,6 +2492,8 @@ export interface Prisma__ProduceItemClient<T, Null = never, ExtArgs extends runt
   cartItems<T extends Prisma.ProduceItem$cartItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProduceItem$cartItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CartItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderItems<T extends Prisma.ProduceItem$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProduceItem$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   stockLogs<T extends Prisma.ProduceItem$stockLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProduceItem$stockLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProduceStockLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  quantityOptions<T extends Prisma.ProduceItem$quantityOptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProduceItem$quantityOptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProduceQuantityOptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  couponProducts<T extends Prisma.ProduceItem$couponProductsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProduceItem$couponProductsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CouponProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2112,6 +2536,7 @@ export interface ProduceItemFieldRefs {
   readonly availableQty: Prisma.FieldRef<"ProduceItem", 'Decimal'>
   readonly lowStockThreshold: Prisma.FieldRef<"ProduceItem", 'Decimal'>
   readonly minOrderQty: Prisma.FieldRef<"ProduceItem", 'Decimal'>
+  readonly maxOrderQty: Prisma.FieldRef<"ProduceItem", 'Decimal'>
   readonly isOrganic: Prisma.FieldRef<"ProduceItem", 'Boolean'>
   readonly isAvailable: Prisma.FieldRef<"ProduceItem", 'Boolean'>
   readonly isDeleted: Prisma.FieldRef<"ProduceItem", 'Boolean'>
@@ -2591,6 +3016,54 @@ export type ProduceItem$stockLogsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.ProduceStockLogScalarFieldEnum | Prisma.ProduceStockLogScalarFieldEnum[]
+}
+
+/**
+ * ProduceItem.quantityOptions
+ */
+export type ProduceItem$quantityOptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProduceQuantityOption
+   */
+  select?: Prisma.ProduceQuantityOptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProduceQuantityOption
+   */
+  omit?: Prisma.ProduceQuantityOptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProduceQuantityOptionInclude<ExtArgs> | null
+  where?: Prisma.ProduceQuantityOptionWhereInput
+  orderBy?: Prisma.ProduceQuantityOptionOrderByWithRelationInput | Prisma.ProduceQuantityOptionOrderByWithRelationInput[]
+  cursor?: Prisma.ProduceQuantityOptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProduceQuantityOptionScalarFieldEnum | Prisma.ProduceQuantityOptionScalarFieldEnum[]
+}
+
+/**
+ * ProduceItem.couponProducts
+ */
+export type ProduceItem$couponProductsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CouponProduct
+   */
+  select?: Prisma.CouponProductSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CouponProduct
+   */
+  omit?: Prisma.CouponProductOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CouponProductInclude<ExtArgs> | null
+  where?: Prisma.CouponProductWhereInput
+  orderBy?: Prisma.CouponProductOrderByWithRelationInput | Prisma.CouponProductOrderByWithRelationInput[]
+  cursor?: Prisma.CouponProductWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CouponProductScalarFieldEnum | Prisma.CouponProductScalarFieldEnum[]
 }
 
 /**

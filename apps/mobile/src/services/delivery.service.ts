@@ -168,7 +168,15 @@ export const deliveryService = {
     assignmentId: string;
     orderId: string;
     orderNumber: string;
+    orderStatus?: string;
     deliveryStatus: DeliveryStatus;
+    isLiveTrackingActive?: boolean;
+    partner?: {
+      name: string;
+      phone: string | null;
+      vehicleType: string;
+      vehicleNumber: string | null;
+    };
     stops: Array<{
       stopId: string;
       stopSequence: number;
@@ -180,15 +188,19 @@ export const deliveryService = {
     }>;
     destination: {
       label: string;
+      customerName?: string;
+      addressLabel?: string;
       address: string;
       latitude: number | null;
       longitude: number | null;
+      directionsUrl?: string | null;
     };
     route: {
       provider: string;
       distanceKm: number | null;
       estimatedMinutes: number | null;
       directionsUrl: string | null;
+      routePolyline?: Array<{ latitude: number; longitude: number }>;
     };
     partnerLocation: {
       latitude: number;

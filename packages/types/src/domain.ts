@@ -63,6 +63,7 @@ export enum PaymentStatus {
   AUTHORIZED = 'AUTHORIZED',
   PAID = 'PAID',
   FAILED = 'FAILED',
+  EXPIRED = 'EXPIRED',
   REFUND_PENDING = 'REFUND_PENDING',
   REFUNDED = 'REFUNDED',
   CANCELLED = 'CANCELLED',
@@ -102,4 +103,15 @@ export enum ProduceCategory {
   GRAINS_PULSES = 'GRAINS_PULSES',
   DAIRY_EGGS = 'DAIRY_EGGS',
   HERBS_SPICES = 'HERBS_SPICES',
+}
+
+export enum CouponDiscountType {
+  PERCENTAGE = 'PERCENTAGE',
+  FIXED = 'FIXED',
+  FREE_DELIVERY = 'FREE_DELIVERY',
+}
+
+export enum CouponRedemptionStatus {
+  APPLIED = 'APPLIED',
+  RESTORED = 'RESTORED',
 }

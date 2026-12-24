@@ -236,7 +236,7 @@ export function DeliveryProfileScreen() {
                   tone={profile.isVerified ? 'forest' : 'gold'}
                 />
               </View>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 {profile.user.email} · {profile._count.deliveries} total assignments
               </Text>
             </FarmoraCard>
@@ -314,7 +314,7 @@ export function DeliveryProfileScreen() {
               </View>
 
               {documentUrls.length > 0 ? (
-                <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                   {documentUrls.length} verification document(s) attached
                 </Text>
               ) : null}
@@ -357,7 +357,7 @@ export function DeliveryProfileScreen() {
                   </Text>
                 </View>
                 {notificationsQuery.data.items.length === 0 ? (
-                  <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                  <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                     No delivery notifications yet.
                   </Text>
                 ) : (
@@ -380,7 +380,7 @@ export function DeliveryProfileScreen() {
                         >
                           {n.title}
                         </Text>
-                        <Text style={{ color: '#5B6E61', fontSize: 11 }}>
+                        <Text style={{ color: '#757575', fontSize: 11 }}>
                           {formatDateShort(n.createdAt)}
                         </Text>
                       </View>

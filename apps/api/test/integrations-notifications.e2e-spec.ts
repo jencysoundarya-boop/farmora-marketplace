@@ -248,7 +248,7 @@ describe('Phase 9: Integrations, Push, Preferences, Real-time SSE, Maps, Signed 
       .get('/api/v1/health')
       .expect(200);
     expect(healthRes.body.data.integrations.realtime).toBe('sse');
-    expect(healthRes.body.data.integrations.payment).toBe('COD');
+    expect(healthRes.body.data.integrations.payment).toContain('COD');
 
     const adminIntegrations = await request(app.getHttpServer())
       .get('/api/v1/admin/integrations/status')

@@ -1,7 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { resolveMediaUrl } from '@/services/api-client';
 import { FarmoraTheme } from '@/theme/farmora';
 import type { FarmerSummary } from '@/types/marketplace';
+import { FARMORA_PROMO_BANNERS } from '@/utils/brand-assets';
 import { FarmoraBadge } from '../ui/FarmoraBadge';
 
 interface FarmCardProps {
@@ -11,6 +14,8 @@ interface FarmCardProps {
 
 export function FarmCard({ farmer, onPress }: FarmCardProps) {
   const { colors, radii, spacing, typography, shadows } = FarmoraTheme;
+  const [coverFailed, setCoverFailed] = useState(false);
+  const coverUri = resolveMediaUrl(farmer.coverImageUrl);
 
   return (
     <Pressable
@@ -22,15 +27,29 @@ export function FarmCard({ farmer, onPress }: FarmCardProps) {
           backgroundColor: colors.cream,
           borderColor: colors.sageGreen,
           borderRadius: radii.lg,
-          padding: spacing.lg,
+          padding: spacing.md,
           gap: spacing.sm,
           opacity: pressed ? 0.92 : 1,
         },
       ]}
     >
       <View style={styles.topRow}>
-        <View style={[styles.avatar, { backgroundColor: colors.sageGreen }]}>
-          <Ionicons name="leaf" size={20} color={colors.forestGreen} />
+        <View
+          style={[
+            styles.avatar,
+            { backgroundColor: colors.white, borderColor: colors.sageGreen },
+          ]}
+        >
+          <Image
+            source={
+              coverUri && !coverFailed
+                ? { uri: coverUri }
+                : FARMORA_PROMO_BANNERS[2].image
+            }
+            style={{ width: '100%', height: '100%' }}
+            contentFit="cover"
+            onError={() => setCoverFailed(true)}
+          />
         </View>
         <View style={{ flex: 1 }}>
           <Text
@@ -94,12 +113,14 @@ const styles = StyleSheet.create({
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },

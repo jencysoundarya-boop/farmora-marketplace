@@ -132,7 +132,7 @@ export function FarmerOrderDetailScreen() {
                 tone={getFarmerOrderStatusMeta(fo.status).tone}
               />
             </View>
-            <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+            <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
               Destination: {fo.order.shippingLabel} · {fo.order.shippingCity},{' '}
               {fo.order.shippingState} - {fo.order.shippingPostalCode}
             </Text>
@@ -147,7 +147,7 @@ export function FarmerOrderDetailScreen() {
               </Text>
             ) : null}
             {fo.cancellationReason ? (
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Cancellation Reason: {fo.cancellationReason}
               </Text>
             ) : null}
@@ -170,7 +170,7 @@ export function FarmerOrderDetailScreen() {
                 />
               ) : null}
             </View>
-            <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+            <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
               Cash on Delivery collection is completed at doorstep delivery and settled by FARMORA Operations Admin. Farmers do not mark payments as collected.
             </Text>
           </FarmoraCard>
@@ -191,7 +191,7 @@ export function FarmerOrderDetailScreen() {
                   <Text style={{ color: colors.darkText, fontWeight: '600' }}>
                     {item.produceNameSnapshot}
                   </Text>
-                  <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                  <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                     {formatQuantity(item.quantity, item.unitSnapshot)} ×{' '}
                     {formatInr(item.unitPriceInr)}
                   </Text>
@@ -321,12 +321,12 @@ export function FarmerOrderDetailScreen() {
                         ? `${entry.fromStatus} → ${entry.toStatus}`
                         : entry.toStatus}
                     </Text>
-                    <Text style={{ color: '#5B6E61', fontSize: 11 }}>
+                    <Text style={{ color: '#757575', fontSize: 11 }}>
                       {formatDateShort(entry.createdAt)}
                     </Text>
                   </View>
                   {entry.reason ? (
-                    <Text style={{ color: '#5B6E61', fontSize: 11 }}>
+                    <Text style={{ color: '#757575', fontSize: 11 }}>
                       {entry.reason}
                     </Text>
                   ) : null}

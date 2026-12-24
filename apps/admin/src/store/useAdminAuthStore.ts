@@ -13,7 +13,7 @@ interface AdminAuthState {
   hydrated: boolean;
   hydrate: () => void;
   setSession: (session: AdminAuthSession) => void;
-  setTokens: (accessToken: string, refreshToken: string) => void;
+  setTokens: (accessToken: string, refreshToken: string, expiresIn?: number) => void;
   clearSession: () => void;
 }
 
@@ -28,10 +28,12 @@ function readStoredSession(): AdminAuthSession | null {
       !parsed?.refreshToken ||
       parsed?.user?.role !== UserRole.ADMIN
     ) {
+      window.localStorage.removeItem(STORAGE_KEY);
       return null;
     }
     return parsed;
   } catch {
+    window.localStorage.removeItem(STORAGE_KEY);
     return null;
   }
 }
@@ -82,14 +84,18 @@ export const useAdminAuthStore = create<AdminAuthState>((set, get) => ({
     });
   },
 
-  setTokens: (accessToken, refreshToken) => {
+  setTokens: (accessToken, refreshToken, expiresIn) => {
     const user = get().user;
     if (!user || user.role !== UserRole.ADMIN) return;
+    const stored = readStoredSession();
     const updated: AdminAuthSession = {
       user,
       accessToken,
       refreshToken,
-      expiresIn: 900,
+      expiresIn:
+        typeof expiresIn === 'number' && Number.isFinite(expiresIn)
+          ? expiresIn
+          : stored?.expiresIn ?? 900,
     };
     persistSession(updated);
     set({ accessToken, refreshToken });

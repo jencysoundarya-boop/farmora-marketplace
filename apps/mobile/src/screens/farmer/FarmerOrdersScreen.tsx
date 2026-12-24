@@ -50,9 +50,11 @@ export function FarmerOrdersScreen() {
         style={[
           styles.header,
           {
-            backgroundColor: colors.forestGreen,
+            backgroundColor: colors.primaryGreen,
             paddingHorizontal: spacing.lg,
-            paddingVertical: spacing.md,
+            paddingVertical: spacing.lg,
+            borderBottomLeftRadius: 20,
+            borderBottomRightRadius: 20,
           },
         ]}
       >
@@ -97,11 +99,13 @@ export function FarmerOrdersScreen() {
                 style={[
                   styles.filterChip,
                   {
-                    backgroundColor: active ? colors.forestGreen : colors.white,
-                    borderColor: active ? colors.forestGreen : colors.sageGreen,
+                    backgroundColor: active ? colors.primaryGreen : colors.white,
+                    borderColor: active ? colors.primaryGreen : colors.border,
                     borderRadius: radii.pill,
                     paddingHorizontal: spacing.md,
-                    paddingVertical: spacing.sm,
+                    paddingVertical: 10,
+                    minHeight: 38,
+                    justifyContent: 'center',
                   },
                 ]}
               >
@@ -162,7 +166,7 @@ export function FarmerOrdersScreen() {
                       >
                         {fo.farmerOrderNumber}
                       </Text>
-                      <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                      <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                         Order {fo.order.orderNumber} ·{' '}
                         {formatDateShort(fo.createdAt)}
                       </Text>
@@ -188,7 +192,7 @@ export function FarmerOrdersScreen() {
 
                   {payment ? (
                     <View style={styles.rowBetween}>
-                      <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                      <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                         Payment (Read-only)
                       </Text>
                       <FarmoraBadge

@@ -51,6 +51,10 @@ export type PaymentMinAggregateOutputType = {
   gatewayOrderId: string | null
   gatewayTransactionId: string | null
   gatewaySignature: string | null
+  transactionRef: string | null
+  upiUri: string | null
+  expiresAt: Date | null
+  verifiedAt: Date | null
   refundAmountInr: runtime.Decimal | null
   gatewayRefundId: string | null
   failureReason: string | null
@@ -73,6 +77,10 @@ export type PaymentMaxAggregateOutputType = {
   gatewayOrderId: string | null
   gatewayTransactionId: string | null
   gatewaySignature: string | null
+  transactionRef: string | null
+  upiUri: string | null
+  expiresAt: Date | null
+  verifiedAt: Date | null
   refundAmountInr: runtime.Decimal | null
   gatewayRefundId: string | null
   failureReason: string | null
@@ -95,6 +103,11 @@ export type PaymentCountAggregateOutputType = {
   gatewayOrderId: number
   gatewayTransactionId: number
   gatewaySignature: number
+  transactionRef: number
+  upiUri: number
+  expiresAt: number
+  verifiedAt: number
+  providerPayload: number
   refundAmountInr: number
   gatewayRefundId: number
   failureReason: number
@@ -131,6 +144,10 @@ export type PaymentMinAggregateInputType = {
   gatewayOrderId?: true
   gatewayTransactionId?: true
   gatewaySignature?: true
+  transactionRef?: true
+  upiUri?: true
+  expiresAt?: true
+  verifiedAt?: true
   refundAmountInr?: true
   gatewayRefundId?: true
   failureReason?: true
@@ -153,6 +170,10 @@ export type PaymentMaxAggregateInputType = {
   gatewayOrderId?: true
   gatewayTransactionId?: true
   gatewaySignature?: true
+  transactionRef?: true
+  upiUri?: true
+  expiresAt?: true
+  verifiedAt?: true
   refundAmountInr?: true
   gatewayRefundId?: true
   failureReason?: true
@@ -175,6 +196,11 @@ export type PaymentCountAggregateInputType = {
   gatewayOrderId?: true
   gatewayTransactionId?: true
   gatewaySignature?: true
+  transactionRef?: true
+  upiUri?: true
+  expiresAt?: true
+  verifiedAt?: true
+  providerPayload?: true
   refundAmountInr?: true
   gatewayRefundId?: true
   failureReason?: true
@@ -284,6 +310,11 @@ export type PaymentGroupByOutputType = {
   gatewayOrderId: string | null
   gatewayTransactionId: string | null
   gatewaySignature: string | null
+  transactionRef: string | null
+  upiUri: string | null
+  expiresAt: Date | null
+  verifiedAt: Date | null
+  providerPayload: runtime.JsonValue | null
   refundAmountInr: runtime.Decimal | null
   gatewayRefundId: string | null
   failureReason: string | null
@@ -329,6 +360,11 @@ export type PaymentWhereInput = {
   gatewayOrderId?: Prisma.StringNullableFilter<"Payment"> | string | null
   gatewayTransactionId?: Prisma.StringNullableFilter<"Payment"> | string | null
   gatewaySignature?: Prisma.StringNullableFilter<"Payment"> | string | null
+  transactionRef?: Prisma.StringNullableFilter<"Payment"> | string | null
+  upiUri?: Prisma.StringNullableFilter<"Payment"> | string | null
+  expiresAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  providerPayload?: Prisma.JsonNullableFilter<"Payment">
   refundAmountInr?: Prisma.DecimalNullableFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.StringNullableFilter<"Payment"> | string | null
   failureReason?: Prisma.StringNullableFilter<"Payment"> | string | null
@@ -354,6 +390,11 @@ export type PaymentOrderByWithRelationInput = {
   gatewayOrderId?: Prisma.SortOrderInput | Prisma.SortOrder
   gatewayTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
   gatewaySignature?: Prisma.SortOrderInput | Prisma.SortOrder
+  transactionRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  upiUri?: Prisma.SortOrderInput | Prisma.SortOrder
+  expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerPayload?: Prisma.SortOrderInput | Prisma.SortOrder
   refundAmountInr?: Prisma.SortOrderInput | Prisma.SortOrder
   gatewayRefundId?: Prisma.SortOrderInput | Prisma.SortOrder
   failureReason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -370,6 +411,7 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   idempotencyKey?: string
   gatewayTransactionId?: string
+  transactionRef?: string
   gatewayRefundId?: string
   AND?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
   OR?: Prisma.PaymentWhereInput[]
@@ -383,6 +425,10 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   gatewayName?: Prisma.StringNullableFilter<"Payment"> | string | null
   gatewayOrderId?: Prisma.StringNullableFilter<"Payment"> | string | null
   gatewaySignature?: Prisma.StringNullableFilter<"Payment"> | string | null
+  upiUri?: Prisma.StringNullableFilter<"Payment"> | string | null
+  expiresAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  providerPayload?: Prisma.JsonNullableFilter<"Payment">
   refundAmountInr?: Prisma.DecimalNullableFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   failureReason?: Prisma.StringNullableFilter<"Payment"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
@@ -392,7 +438,7 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   order?: Prisma.XOR<Prisma.OrderScalarRelationFilter, Prisma.OrderWhereInput>
   statusHistory?: Prisma.PaymentStatusHistoryListRelationFilter
   refunds?: Prisma.RefundListRelationFilter
-}, "id" | "idempotencyKey" | "gatewayTransactionId" | "gatewayRefundId">
+}, "id" | "idempotencyKey" | "gatewayTransactionId" | "transactionRef" | "gatewayRefundId">
 
 export type PaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -407,6 +453,11 @@ export type PaymentOrderByWithAggregationInput = {
   gatewayOrderId?: Prisma.SortOrderInput | Prisma.SortOrder
   gatewayTransactionId?: Prisma.SortOrderInput | Prisma.SortOrder
   gatewaySignature?: Prisma.SortOrderInput | Prisma.SortOrder
+  transactionRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  upiUri?: Prisma.SortOrderInput | Prisma.SortOrder
+  expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerPayload?: Prisma.SortOrderInput | Prisma.SortOrder
   refundAmountInr?: Prisma.SortOrderInput | Prisma.SortOrder
   gatewayRefundId?: Prisma.SortOrderInput | Prisma.SortOrder
   failureReason?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -437,6 +488,11 @@ export type PaymentScalarWhereWithAggregatesInput = {
   gatewayOrderId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   gatewayTransactionId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   gatewaySignature?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  transactionRef?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  upiUri?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
+  verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
+  providerPayload?: Prisma.JsonNullableWithAggregatesFilter<"Payment">
   refundAmountInr?: Prisma.DecimalNullableWithAggregatesFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
   failureReason?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
@@ -458,6 +514,11 @@ export type PaymentCreateInput = {
   gatewayOrderId?: string | null
   gatewayTransactionId?: string | null
   gatewaySignature?: string | null
+  transactionRef?: string | null
+  upiUri?: string | null
+  expiresAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: string | null
   failureReason?: string | null
@@ -483,6 +544,11 @@ export type PaymentUncheckedCreateInput = {
   gatewayOrderId?: string | null
   gatewayTransactionId?: string | null
   gatewaySignature?: string | null
+  transactionRef?: string | null
+  upiUri?: string | null
+  expiresAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: string | null
   failureReason?: string | null
@@ -506,6 +572,11 @@ export type PaymentUpdateInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -531,6 +602,11 @@ export type PaymentUncheckedUpdateInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -555,6 +631,11 @@ export type PaymentCreateManyInput = {
   gatewayOrderId?: string | null
   gatewayTransactionId?: string | null
   gatewaySignature?: string | null
+  transactionRef?: string | null
+  upiUri?: string | null
+  expiresAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: string | null
   failureReason?: string | null
@@ -576,6 +657,11 @@ export type PaymentUpdateManyMutationInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -598,6 +684,11 @@ export type PaymentUncheckedUpdateManyInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -630,6 +721,11 @@ export type PaymentCountOrderByAggregateInput = {
   gatewayOrderId?: Prisma.SortOrder
   gatewayTransactionId?: Prisma.SortOrder
   gatewaySignature?: Prisma.SortOrder
+  transactionRef?: Prisma.SortOrder
+  upiUri?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  providerPayload?: Prisma.SortOrder
   refundAmountInr?: Prisma.SortOrder
   gatewayRefundId?: Prisma.SortOrder
   failureReason?: Prisma.SortOrder
@@ -658,6 +754,10 @@ export type PaymentMaxOrderByAggregateInput = {
   gatewayOrderId?: Prisma.SortOrder
   gatewayTransactionId?: Prisma.SortOrder
   gatewaySignature?: Prisma.SortOrder
+  transactionRef?: Prisma.SortOrder
+  upiUri?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
   refundAmountInr?: Prisma.SortOrder
   gatewayRefundId?: Prisma.SortOrder
   failureReason?: Prisma.SortOrder
@@ -680,6 +780,10 @@ export type PaymentMinOrderByAggregateInput = {
   gatewayOrderId?: Prisma.SortOrder
   gatewayTransactionId?: Prisma.SortOrder
   gatewaySignature?: Prisma.SortOrder
+  transactionRef?: Prisma.SortOrder
+  upiUri?: Prisma.SortOrder
+  expiresAt?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
   refundAmountInr?: Prisma.SortOrder
   gatewayRefundId?: Prisma.SortOrder
   failureReason?: Prisma.SortOrder
@@ -750,14 +854,6 @@ export type EnumPaymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.PaymentStatus
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type PaymentCreateNestedOneWithoutStatusHistoryInput = {
   create?: Prisma.XOR<Prisma.PaymentCreateWithoutStatusHistoryInput, Prisma.PaymentUncheckedCreateWithoutStatusHistoryInput>
   connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutStatusHistoryInput
@@ -798,6 +894,11 @@ export type PaymentCreateWithoutOrderInput = {
   gatewayOrderId?: string | null
   gatewayTransactionId?: string | null
   gatewaySignature?: string | null
+  transactionRef?: string | null
+  upiUri?: string | null
+  expiresAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: string | null
   failureReason?: string | null
@@ -821,6 +922,11 @@ export type PaymentUncheckedCreateWithoutOrderInput = {
   gatewayOrderId?: string | null
   gatewayTransactionId?: string | null
   gatewaySignature?: string | null
+  transactionRef?: string | null
+  upiUri?: string | null
+  expiresAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: string | null
   failureReason?: string | null
@@ -874,6 +980,11 @@ export type PaymentScalarWhereInput = {
   gatewayOrderId?: Prisma.StringNullableFilter<"Payment"> | string | null
   gatewayTransactionId?: Prisma.StringNullableFilter<"Payment"> | string | null
   gatewaySignature?: Prisma.StringNullableFilter<"Payment"> | string | null
+  transactionRef?: Prisma.StringNullableFilter<"Payment"> | string | null
+  upiUri?: Prisma.StringNullableFilter<"Payment"> | string | null
+  expiresAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  providerPayload?: Prisma.JsonNullableFilter<"Payment">
   refundAmountInr?: Prisma.DecimalNullableFilter<"Payment"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.StringNullableFilter<"Payment"> | string | null
   failureReason?: Prisma.StringNullableFilter<"Payment"> | string | null
@@ -895,6 +1006,11 @@ export type PaymentCreateWithoutStatusHistoryInput = {
   gatewayOrderId?: string | null
   gatewayTransactionId?: string | null
   gatewaySignature?: string | null
+  transactionRef?: string | null
+  upiUri?: string | null
+  expiresAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: string | null
   failureReason?: string | null
@@ -919,6 +1035,11 @@ export type PaymentUncheckedCreateWithoutStatusHistoryInput = {
   gatewayOrderId?: string | null
   gatewayTransactionId?: string | null
   gatewaySignature?: string | null
+  transactionRef?: string | null
+  upiUri?: string | null
+  expiresAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: string | null
   failureReason?: string | null
@@ -957,6 +1078,11 @@ export type PaymentUpdateWithoutStatusHistoryInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -981,6 +1107,11 @@ export type PaymentUncheckedUpdateWithoutStatusHistoryInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1003,6 +1134,11 @@ export type PaymentCreateWithoutRefundsInput = {
   gatewayOrderId?: string | null
   gatewayTransactionId?: string | null
   gatewaySignature?: string | null
+  transactionRef?: string | null
+  upiUri?: string | null
+  expiresAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: string | null
   failureReason?: string | null
@@ -1027,6 +1163,11 @@ export type PaymentUncheckedCreateWithoutRefundsInput = {
   gatewayOrderId?: string | null
   gatewayTransactionId?: string | null
   gatewaySignature?: string | null
+  transactionRef?: string | null
+  upiUri?: string | null
+  expiresAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: string | null
   failureReason?: string | null
@@ -1065,6 +1206,11 @@ export type PaymentUpdateWithoutRefundsInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1089,6 +1235,11 @@ export type PaymentUncheckedUpdateWithoutRefundsInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1111,6 +1262,11 @@ export type PaymentCreateManyOrderInput = {
   gatewayOrderId?: string | null
   gatewayTransactionId?: string | null
   gatewaySignature?: string | null
+  transactionRef?: string | null
+  upiUri?: string | null
+  expiresAt?: Date | string | null
+  verifiedAt?: Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: string | null
   failureReason?: string | null
@@ -1132,6 +1288,11 @@ export type PaymentUpdateWithoutOrderInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1155,6 +1316,11 @@ export type PaymentUncheckedUpdateWithoutOrderInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1178,6 +1344,11 @@ export type PaymentUncheckedUpdateManyWithoutOrderInput = {
   gatewayOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewayTransactionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   gatewaySignature?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  transactionRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  upiUri?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  providerPayload?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   refundAmountInr?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   gatewayRefundId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1240,6 +1411,11 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   gatewayOrderId?: boolean
   gatewayTransactionId?: boolean
   gatewaySignature?: boolean
+  transactionRef?: boolean
+  upiUri?: boolean
+  expiresAt?: boolean
+  verifiedAt?: boolean
+  providerPayload?: boolean
   refundAmountInr?: boolean
   gatewayRefundId?: boolean
   failureReason?: boolean
@@ -1266,6 +1442,11 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   gatewayOrderId?: boolean
   gatewayTransactionId?: boolean
   gatewaySignature?: boolean
+  transactionRef?: boolean
+  upiUri?: boolean
+  expiresAt?: boolean
+  verifiedAt?: boolean
+  providerPayload?: boolean
   refundAmountInr?: boolean
   gatewayRefundId?: boolean
   failureReason?: boolean
@@ -1289,6 +1470,11 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   gatewayOrderId?: boolean
   gatewayTransactionId?: boolean
   gatewaySignature?: boolean
+  transactionRef?: boolean
+  upiUri?: boolean
+  expiresAt?: boolean
+  verifiedAt?: boolean
+  providerPayload?: boolean
   refundAmountInr?: boolean
   gatewayRefundId?: boolean
   failureReason?: boolean
@@ -1312,6 +1498,11 @@ export type PaymentSelectScalar = {
   gatewayOrderId?: boolean
   gatewayTransactionId?: boolean
   gatewaySignature?: boolean
+  transactionRef?: boolean
+  upiUri?: boolean
+  expiresAt?: boolean
+  verifiedAt?: boolean
+  providerPayload?: boolean
   refundAmountInr?: boolean
   gatewayRefundId?: boolean
   failureReason?: boolean
@@ -1321,7 +1512,7 @@ export type PaymentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "method" | "status" | "amountInr" | "currency" | "attemptNumber" | "idempotencyKey" | "gatewayName" | "gatewayOrderId" | "gatewayTransactionId" | "gatewaySignature" | "refundAmountInr" | "gatewayRefundId" | "failureReason" | "paidAt" | "refundedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "method" | "status" | "amountInr" | "currency" | "attemptNumber" | "idempotencyKey" | "gatewayName" | "gatewayOrderId" | "gatewayTransactionId" | "gatewaySignature" | "transactionRef" | "upiUri" | "expiresAt" | "verifiedAt" | "providerPayload" | "refundAmountInr" | "gatewayRefundId" | "failureReason" | "paidAt" | "refundedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   order?: boolean | Prisma.OrderDefaultArgs<ExtArgs>
   statusHistory?: boolean | Prisma.Payment$statusHistoryArgs<ExtArgs>
@@ -1355,6 +1546,11 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     gatewayOrderId: string | null
     gatewayTransactionId: string | null
     gatewaySignature: string | null
+    transactionRef: string | null
+    upiUri: string | null
+    expiresAt: Date | null
+    verifiedAt: Date | null
+    providerPayload: runtime.JsonValue | null
     refundAmountInr: runtime.Decimal | null
     gatewayRefundId: string | null
     failureReason: string | null
@@ -1800,6 +1996,11 @@ export interface PaymentFieldRefs {
   readonly gatewayOrderId: Prisma.FieldRef<"Payment", 'String'>
   readonly gatewayTransactionId: Prisma.FieldRef<"Payment", 'String'>
   readonly gatewaySignature: Prisma.FieldRef<"Payment", 'String'>
+  readonly transactionRef: Prisma.FieldRef<"Payment", 'String'>
+  readonly upiUri: Prisma.FieldRef<"Payment", 'String'>
+  readonly expiresAt: Prisma.FieldRef<"Payment", 'DateTime'>
+  readonly verifiedAt: Prisma.FieldRef<"Payment", 'DateTime'>
+  readonly providerPayload: Prisma.FieldRef<"Payment", 'Json'>
   readonly refundAmountInr: Prisma.FieldRef<"Payment", 'Decimal'>
   readonly gatewayRefundId: Prisma.FieldRef<"Payment", 'String'>
   readonly failureReason: Prisma.FieldRef<"Payment", 'String'>

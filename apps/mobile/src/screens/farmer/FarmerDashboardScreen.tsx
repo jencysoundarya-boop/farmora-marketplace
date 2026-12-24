@@ -40,10 +40,12 @@ export function FarmerDashboardScreen() {
         style={[
           styles.heroHeader,
           {
-            backgroundColor: colors.forestGreen,
+            backgroundColor: colors.primaryGreen,
             paddingHorizontal: spacing.lg,
             paddingVertical: spacing.lg,
             gap: spacing.xs,
+            borderBottomLeftRadius: 20,
+            borderBottomRightRadius: 20,
           },
         ]}
       >
@@ -123,7 +125,7 @@ export function FarmerDashboardScreen() {
                 >
                   Admin Verification Pending
                 </Text>
-                <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                   Complete your farm profile details and product listings. An administrator will verify your farm badge.
                 </Text>
               </FarmoraCard>
@@ -137,7 +139,7 @@ export function FarmerDashboardScreen() {
               }}
             >
               <View style={styles.rowBetween}>
-                <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                   Total Farm Sales (Active &amp; Completed Orders)
                 </Text>
                 <Ionicons name="cash-outline" size={20} color={colors.primaryGreen} />
@@ -254,7 +256,7 @@ export function FarmerDashboardScreen() {
 
               {data.lowStockAlerts.length === 0 ? (
                 <FarmoraCard>
-                  <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.sm }}>
+                  <Text style={{ color: '#757575', fontSize: typography.fontSize.sm }}>
                     All farm produce items have healthy stock levels.
                   </Text>
                 </FarmoraCard>
@@ -283,7 +285,7 @@ export function FarmerDashboardScreen() {
                           </Text>
                           <Text
                             style={{
-                              color: isOut ? colors.danger : '#5B6E61',
+                              color: isOut ? colors.danger : '#757575',
                               fontSize: typography.fontSize.xs,
                             }}
                           >
@@ -328,7 +330,7 @@ export function FarmerDashboardScreen() {
 
               {data.recentOrders.length === 0 ? (
                 <FarmoraCard>
-                  <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.sm }}>
+                  <Text style={{ color: '#757575', fontSize: typography.fontSize.sm }}>
                     No customer orders yet. Your published produce will appear in orders here.
                   </Text>
                 </FarmoraCard>
@@ -359,7 +361,7 @@ export function FarmerDashboardScreen() {
                         </View>
                         <Text
                           style={{
-                            color: '#5B6E61',
+                            color: '#757575',
                             fontSize: typography.fontSize.xs,
                           }}
                         >
@@ -418,7 +420,7 @@ function KpiTile({
   return (
     <FarmoraCard style={styles.kpiTile}>
       <View style={styles.rowBetween}>
-        <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+        <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
           {label}
         </Text>
         <Ionicons name={icon} size={18} color={accent} />

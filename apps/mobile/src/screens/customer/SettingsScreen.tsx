@@ -114,7 +114,7 @@ export function SettingsScreen() {
               <Text style={{ color: colors.darkText, fontWeight: '600' }}>
                 Order Delivery Updates
               </Text>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Alerts when farm packs or dispatches your order
               </Text>
             </View>
@@ -143,7 +143,7 @@ export function SettingsScreen() {
               <Text style={{ color: colors.darkText, fontWeight: '600' }}>
                 Push Notifications
               </Text>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Instant Expo mobile push updates for orders and deliveries
               </Text>
             </View>
@@ -169,7 +169,7 @@ export function SettingsScreen() {
               <Text style={{ color: colors.darkText, fontWeight: '600' }}>
                 SMS Delivery OTP Alerts
               </Text>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Delivery OTPs and urgent dispatch SMS alerts
               </Text>
             </View>
@@ -195,7 +195,7 @@ export function SettingsScreen() {
               <Text style={{ color: colors.darkText, fontWeight: '600' }}>
                 Email Order Updates
               </Text>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Order confirmations and status receipts by email
               </Text>
             </View>
@@ -223,7 +223,7 @@ export function SettingsScreen() {
               <Text style={{ color: colors.darkText, fontWeight: '600' }}>
                 Seasonal Harvest Alerts
               </Text>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Updates when local farms list fresh organic crops
               </Text>
             </View>
@@ -246,11 +246,11 @@ export function SettingsScreen() {
             App Info
           </Text>
           {__DEV__ ? (
-            <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+            <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
               API Endpoint: {API_BASE_URL}
             </Text>
           ) : null}
-          <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+          <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
             App Version: {Constants.expoConfig?.version ?? '1.0.0'}
           </Text>
         </FarmoraCard>

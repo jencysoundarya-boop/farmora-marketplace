@@ -10,8 +10,10 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateNested,
 } from 'class-validator';
 import { ProduceCategory, ProduceUnit } from '../../generated/prisma/enums.js';
+import { ProduceQuantityOptionInputDto } from './create-produce.dto.js';
 
 export class UpdateProduceDto {
   @IsOptional()
@@ -61,6 +63,18 @@ export class UpdateProduceDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
   minOrderQty?: number | null;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.01)
+  maxOrderQty?: number | null;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ProduceQuantityOptionInputDto)
+  quantityOptions?: ProduceQuantityOptionInputDto[];
 
   @IsOptional()
   @IsBoolean()

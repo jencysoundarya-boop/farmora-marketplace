@@ -71,10 +71,12 @@ export function DeliveryAssignmentsScreen() {
     >
       <View
         style={{
-          backgroundColor: colors.forestGreen,
+          backgroundColor: colors.primaryGreen,
           paddingHorizontal: spacing.lg,
-          paddingVertical: spacing.md,
+          paddingVertical: spacing.lg,
           gap: 2,
+          borderBottomLeftRadius: 20,
+          borderBottomRightRadius: 20,
         }}
       >
         <Text
@@ -121,11 +123,13 @@ export function DeliveryAssignmentsScreen() {
                 style={[
                   styles.filterChip,
                   {
-                    backgroundColor: active ? colors.forestGreen : colors.white,
-                    borderColor: active ? colors.forestGreen : colors.sageGreen,
+                    backgroundColor: active ? colors.primaryGreen : colors.white,
+                    borderColor: active ? colors.primaryGreen : colors.border,
                     borderRadius: radii.pill,
                     paddingHorizontal: spacing.md,
-                    paddingVertical: spacing.sm,
+                    paddingVertical: 10,
+                    minHeight: 38,
+                    justifyContent: 'center',
                   },
                 ]}
               >
@@ -167,7 +171,7 @@ export function DeliveryAssignmentsScreen() {
                   </Text>
                   <FarmoraBadge label={`COD ${formatInr(ord.totalInr)}`} tone="gold" />
                 </View>
-                <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                   {ord.farmerOrders.length} farm stop(s) → {ord.shippingCity},{' '}
                   {ord.shippingState} · Delivery Fee {formatInr(ord.deliveryFeeInr)}
                 </Text>
@@ -222,7 +226,7 @@ export function DeliveryAssignmentsScreen() {
                     </Text>
                     <FarmoraBadge label={meta.label} tone={meta.tone} />
                   </View>
-                  <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                  <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                     Assigned {formatDateShort(del.assignedAt)} ·{' '}
                     {del.pickupStops.length} farm stop(s) · {del.order.items.length}{' '}
                     items

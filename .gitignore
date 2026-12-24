@@ -82,3 +82,6 @@ coverage/
 apps/api/uploads/*
 apps/api/uploads-private/*
 !apps/api/uploads/.gitkeep
+
+# Personal payment QR asset (never commit to Git)
+apps/mobile/assets/images/brand/upi-merchant-qr.jpg

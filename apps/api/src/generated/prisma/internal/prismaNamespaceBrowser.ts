@@ -58,9 +58,14 @@ export const ModelName = {
   DeliveryPartnerProfile: 'DeliveryPartnerProfile',
   Address: 'Address',
   ProduceItem: 'ProduceItem',
+  ProduceQuantityOption: 'ProduceQuantityOption',
   ProduceStockLog: 'ProduceStockLog',
   CartItem: 'CartItem',
   Order: 'Order',
+  Coupon: 'Coupon',
+  CouponProduct: 'CouponProduct',
+  CouponCategory: 'CouponCategory',
+  CouponRedemption: 'CouponRedemption',
   FarmerOrder: 'FarmerOrder',
   OrderItem: 'OrderItem',
   Payment: 'Payment',
@@ -229,6 +234,7 @@ export const ProduceItemScalarFieldEnum = {
   availableQty: 'availableQty',
   lowStockThreshold: 'lowStockThreshold',
   minOrderQty: 'minOrderQty',
+  maxOrderQty: 'maxOrderQty',
   isOrganic: 'isOrganic',
   isAvailable: 'isAvailable',
   isDeleted: 'isDeleted',
@@ -241,6 +247,21 @@ export const ProduceItemScalarFieldEnum = {
 } as const
 
 export type ProduceItemScalarFieldEnum = (typeof ProduceItemScalarFieldEnum)[keyof typeof ProduceItemScalarFieldEnum]
+
+
+export const ProduceQuantityOptionScalarFieldEnum = {
+  id: 'id',
+  produceItemId: 'produceItemId',
+  label: 'label',
+  quantityInBaseUnits: 'quantityInBaseUnits',
+  customPriceInr: 'customPriceInr',
+  isEnabled: 'isEnabled',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProduceQuantityOptionScalarFieldEnum = (typeof ProduceQuantityOptionScalarFieldEnum)[keyof typeof ProduceQuantityOptionScalarFieldEnum]
 
 
 export const ProduceStockLogScalarFieldEnum = {
@@ -264,6 +285,7 @@ export const CartItemScalarFieldEnum = {
   customerId: 'customerId',
   produceItemId: 'produceItemId',
   quantity: 'quantity',
+  selectedLabel: 'selectedLabel',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -289,6 +311,12 @@ export const OrderScalarFieldEnum = {
   subtotalInr: 'subtotalInr',
   deliveryFeeInr: 'deliveryFeeInr',
   discountInr: 'discountInr',
+  productDiscountInr: 'productDiscountInr',
+  couponDiscountInr: 'couponDiscountInr',
+  freeDeliveryApplied: 'freeDeliveryApplied',
+  couponId: 'couponId',
+  couponCode: 'couponCode',
+  couponSnapshot: 'couponSnapshot',
   totalInr: 'totalInr',
   idempotencyKey: 'idempotencyKey',
   notes: 'notes',
@@ -302,6 +330,66 @@ export const OrderScalarFieldEnum = {
 } as const
 
 export type OrderScalarFieldEnum = (typeof OrderScalarFieldEnum)[keyof typeof OrderScalarFieldEnum]
+
+
+export const CouponScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  title: 'title',
+  description: 'description',
+  terms: 'terms',
+  discountType: 'discountType',
+  discountValue: 'discountValue',
+  maxDiscountAmountInr: 'maxDiscountAmountInr',
+  minOrderAmountInr: 'minOrderAmountInr',
+  startDate: 'startDate',
+  expiryDate: 'expiryDate',
+  usageLimit: 'usageLimit',
+  perCustomerLimit: 'perCustomerLimit',
+  usedCount: 'usedCount',
+  firstOrderOnly: 'firstOrderOnly',
+  isActive: 'isActive',
+  allowStacking: 'allowStacking',
+  campaignTag: 'campaignTag',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CouponScalarFieldEnum = (typeof CouponScalarFieldEnum)[keyof typeof CouponScalarFieldEnum]
+
+
+export const CouponProductScalarFieldEnum = {
+  id: 'id',
+  couponId: 'couponId',
+  produceItemId: 'produceItemId'
+} as const
+
+export type CouponProductScalarFieldEnum = (typeof CouponProductScalarFieldEnum)[keyof typeof CouponProductScalarFieldEnum]
+
+
+export const CouponCategoryScalarFieldEnum = {
+  id: 'id',
+  couponId: 'couponId',
+  category: 'category'
+} as const
+
+export type CouponCategoryScalarFieldEnum = (typeof CouponCategoryScalarFieldEnum)[keyof typeof CouponCategoryScalarFieldEnum]
+
+
+export const CouponRedemptionScalarFieldEnum = {
+  id: 'id',
+  couponId: 'couponId',
+  orderId: 'orderId',
+  customerId: 'customerId',
+  discountAmountInr: 'discountAmountInr',
+  orderSubtotalInr: 'orderSubtotalInr',
+  status: 'status',
+  redeemedAt: 'redeemedAt',
+  restoredAt: 'restoredAt',
+  restoreReason: 'restoreReason'
+} as const
+
+export type CouponRedemptionScalarFieldEnum = (typeof CouponRedemptionScalarFieldEnum)[keyof typeof CouponRedemptionScalarFieldEnum]
 
 
 export const FarmerOrderScalarFieldEnum = {
@@ -356,6 +444,11 @@ export const PaymentScalarFieldEnum = {
   gatewayOrderId: 'gatewayOrderId',
   gatewayTransactionId: 'gatewayTransactionId',
   gatewaySignature: 'gatewaySignature',
+  transactionRef: 'transactionRef',
+  upiUri: 'upiUri',
+  expiresAt: 'expiresAt',
+  verifiedAt: 'verifiedAt',
+  providerPayload: 'providerPayload',
   refundAmountInr: 'refundAmountInr',
   gatewayRefundId: 'gatewayRefundId',
   failureReason: 'failureReason',

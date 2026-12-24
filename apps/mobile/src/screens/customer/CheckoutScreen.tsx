@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CouponApplyCard } from '@/components/marketplace/CouponApplyCard';
 import { FarmoraBadge } from '@/components/ui/FarmoraBadge';
 import { FarmoraButton } from '@/components/ui/FarmoraButton';
 import { FarmoraCard } from '@/components/ui/FarmoraCard';
@@ -22,30 +23,45 @@ import {
   useCreateOrder,
 } from '@/hooks/useMarketplaceQueries';
 import { ApiError } from '@/services/api-client';
+import { useCouponStore } from '@/store/useCouponStore';
 import { FarmoraTheme } from '@/theme/farmora';
 import type { PaymentMethod } from '@/types/marketplace';
 import { formatInr, formatUnit, getEffectiveUnitPrice } from '@/utils/format';
 
-const COD_OPTION: {
+const PAYMENT_OPTIONS: Array<{
   method: PaymentMethod;
   label: string;
   subtitle: string;
-} = {
-  method: 'COD',
-  label: 'Cash on Delivery (COD)',
-  subtitle: 'Pay cash upon doorstep delivery of your fresh farm harvest',
-};
+  badge: string;
+  icon: 'cash-outline' | 'qr-code-outline';
+}> = [
+  {
+    method: 'COD',
+    label: 'Cash on Delivery (COD)',
+    subtitle: 'Pay cash when your fresh farm order arrives at your doorstep',
+    badge: 'Available',
+    icon: 'cash-outline',
+  },
+  {
+    method: 'UPI',
+    label: 'UPI QR Code Payment',
+    subtitle: 'Google Pay, PhonePe, Paytm & any compatible UPI app',
+    badge: 'Dynamic QR',
+    icon: 'qr-code-outline',
+  },
+];
 
 export function CheckoutScreen() {
   const router = useRouter();
   const cartQuery = useCart();
   const addressesQuery = useAddresses();
   const createOrder = useCreateOrder();
+  const { appliedCoupon, clearCoupon } = useCouponStore();
 
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
     null,
   );
-  const paymentMethod: PaymentMethod = COD_OPTION.method;
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('COD');
   const [notes, setNotes] = useState('');
 
   useEffect(() => {
@@ -59,6 +75,23 @@ export function CheckoutScreen() {
   const { colors, spacing, typography } = FarmoraTheme;
   const items = cartQuery.data?.items ?? [];
   const summary = cartQuery.data?.summary;
+  const cartSig = useMemo(
+    () =>
+      items
+        .map((i) => `${i.produceItemId}:${i.quantity}`)
+        .sort()
+        .join('|'),
+    [items],
+  );
+  const effectiveDeliveryFee = appliedCoupon?.eligible
+    ? Number(appliedCoupon.deliveryFeeInr)
+    : Number(summary?.deliveryFeeInr ?? 35);
+  const couponDiscount = appliedCoupon?.eligible
+    ? Number(appliedCoupon.couponDiscountInr)
+    : 0;
+  const effectiveTotal = appliedCoupon?.eligible
+    ? Number(appliedCoupon.finalTotalInr)
+    : Number(summary?.totalInr ?? 0);
 
   const [checkoutNonce] = useState(
     () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
@@ -93,15 +126,26 @@ export function CheckoutScreen() {
           quantity: Number(item.quantity),
         })),
         paymentMethod,
+        ...(appliedCoupon?.eligible && appliedCoupon.code
+          ? { couponCode: appliedCoupon.code }
+          : {}),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
         clearCart: true,
         idempotencyKey: checkoutIdempotencyKey,
       });
+      clearCoupon();
 
-      router.replace({
-        pathname: '/(customer)/orders/confirmation/[id]',
-        params: { id: order.id },
-      });
+      if (paymentMethod === 'UPI') {
+        router.replace({
+          pathname: '/(customer)/orders/pay/[id]',
+          params: { id: order.id },
+        });
+      } else {
+        router.replace({
+          pathname: '/(customer)/orders/confirmation/[id]',
+          params: { id: order.id },
+        });
+      }
     } catch (err) {
       Alert.alert(
         'Checkout Failed',
@@ -234,43 +278,90 @@ export function CheckoutScreen() {
                 Payment Method
               </Text>
               <View style={{ gap: spacing.sm }}>
-                <FarmoraCard
-                  variant="cream"
-                  style={{
-                    borderColor: colors.primaryGreen,
-                    borderWidth: 2,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 12,
-                  }}
-                >
-                  <Ionicons
-                    name="radio-button-on"
-                    size={20}
-                    color={colors.primaryGreen}
-                  />
-                  <View style={{ flex: 1 }}>
-                    <Text
-                      style={{
-                        color: colors.forestGreen,
-                        fontWeight: typography.fontWeight.bold,
-                      }}
+                {PAYMENT_OPTIONS.map((opt) => {
+                  const selected = paymentMethod === opt.method;
+                  return (
+                    <Pressable
+                      key={opt.method}
+                      onPress={() => setPaymentMethod(opt.method)}
                     >
-                      {COD_OPTION.label}
-                    </Text>
-                    <Text
-                      style={{
-                        color: '#5B6E61',
-                        fontSize: typography.fontSize.xs,
-                      }}
-                    >
-                      {COD_OPTION.subtitle}
-                    </Text>
-                  </View>
-                  <FarmoraBadge label="Active" tone="forest" />
-                </FarmoraCard>
+                      <FarmoraCard
+                        variant={selected ? 'cream' : 'default'}
+                        style={{
+                          borderColor: selected
+                            ? colors.primaryGreen
+                            : colors.sageGreen,
+                          borderWidth: selected ? 2 : 1,
+                          gap: 8,
+                        }}
+                      >
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 12,
+                          }}
+                        >
+                          <Ionicons
+                            name={
+                              selected
+                                ? 'radio-button-on'
+                                : 'radio-button-off'
+                            }
+                            size={20}
+                            color={
+                              selected ? colors.primaryGreen : '#757575'
+                            }
+                          />
+                          <Ionicons
+                            name={opt.icon}
+                            size={20}
+                            color={colors.forestGreen}
+                          />
+                          <View style={{ flex: 1 }}>
+                            <Text
+                              style={{
+                                color: colors.forestGreen,
+                                fontWeight: typography.fontWeight.bold,
+                              }}
+                            >
+                              {opt.label}
+                            </Text>
+                            <Text
+                              style={{
+                                color: '#757575',
+                                fontSize: typography.fontSize.xs,
+                              }}
+                            >
+                              {opt.subtitle}
+                            </Text>
+                          </View>
+                          <FarmoraBadge
+                            label={opt.badge}
+                            tone={selected ? 'forest' : 'sage'}
+                          />
+                        </View>
+                        {opt.method === 'UPI' ? (
+                          <View style={styles.upiPillsRow}>
+                            {['Google Pay', 'PhonePe', 'Paytm', 'Any UPI'].map(
+                              (brand) => (
+                                <View key={brand} style={styles.upiBrandPill}>
+                                  <Text style={styles.upiBrandText}>
+                                    {brand}
+                                  </Text>
+                                </View>
+                              ),
+                            )}
+                          </View>
+                        ) : null}
+                      </FarmoraCard>
+                    </Pressable>
+                  );
+                })}
               </View>
             </View>
+
+            <CouponApplyCard cartSignature={cartSig} />
 
             <FarmoraInput
               label="Delivery Instructions (Optional)"
@@ -322,9 +413,45 @@ export function CheckoutScreen() {
                   },
                 ]}
               >
-                <Text style={{ color: colors.darkText }}>Delivery Fee</Text>
+                <Text style={{ color: colors.darkText }}>Product Subtotal</Text>
                 <Text style={{ color: colors.darkText, fontWeight: '600' }}>
-                  {formatInr(summary?.deliveryFeeInr ?? 35)}
+                  {formatInr(
+                    summary?.productSubtotalInr ?? summary?.subtotalInr ?? 0,
+                  )}
+                </Text>
+              </View>
+
+              {Number(summary?.productDiscountInr ?? 0) > 0 ? (
+                <View style={styles.rowBetween}>
+                  <Text style={{ color: '#0C831F' }}>Product Discount</Text>
+                  <Text style={{ color: '#0C831F', fontWeight: '700' }}>
+                    -{formatInr(summary!.productDiscountInr!)}
+                  </Text>
+                </View>
+              ) : null}
+
+              {appliedCoupon?.eligible && couponDiscount > 0 ? (
+                <View style={styles.rowBetween}>
+                  <Text style={{ color: '#0C831F' }}>
+                    Coupon ({appliedCoupon.code})
+                  </Text>
+                  <Text style={{ color: '#0C831F', fontWeight: '700' }}>
+                    -{formatInr(couponDiscount)}
+                  </Text>
+                </View>
+              ) : null}
+
+              <View style={styles.rowBetween}>
+                <Text style={{ color: colors.darkText }}>Delivery Fee</Text>
+                <Text
+                  style={{
+                    color: effectiveDeliveryFee === 0 ? '#0C831F' : colors.darkText,
+                    fontWeight: '700',
+                  }}
+                >
+                  {effectiveDeliveryFee === 0
+                    ? 'FREE'
+                    : formatInr(effectiveDeliveryFee)}
                 </Text>
               </View>
 
@@ -345,7 +472,7 @@ export function CheckoutScreen() {
                     fontWeight: typography.fontWeight.bold,
                   }}
                 >
-                  {formatInr(summary?.totalInr ?? 0)}
+                  {formatInr(effectiveTotal)}
                 </Text>
               </View>
             </FarmoraCard>
@@ -364,8 +491,8 @@ export function CheckoutScreen() {
             <FarmoraButton
               label={
                 paymentMethod === 'COD'
-                  ? `Confirm COD Order · ${formatInr(summary?.totalInr ?? 0)}`
-                  : `Continue to Pay · ${formatInr(summary?.totalInr ?? 0)}`
+                  ? `Confirm COD Order · ${formatInr(effectiveTotal)}`
+                  : `Generate UPI QR & Pay · ${formatInr(effectiveTotal)}`
               }
               onPress={() => void handlePlaceOrder()}
               loading={createOrder.isPending}
@@ -392,5 +519,24 @@ const styles = StyleSheet.create({
   },
   bottomBar: {
     borderTopWidth: 1,
+  },
+  upiPillsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    paddingLeft: 32,
+  },
+  upiBrandPill: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E8F5E9',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  upiBrandText: {
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: '#0C831F',
   },
 });

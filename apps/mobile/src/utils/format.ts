@@ -34,8 +34,10 @@ export function formatUnit(unit: ProduceUnit): string {
     GRAM: 'g',
     BUNCH: 'bunch',
     LITER: 'L',
+    ML: 'ml',
     DOZEN: 'dozen',
     PIECE: 'pc',
+    PACK: 'pack',
   };
   return labels[unit] ?? unit.toLowerCase();
 }
@@ -145,6 +147,8 @@ export function getPaymentStatusMeta(status: PaymentStatus): {
       return { label: 'Pending', tone: 'gold' };
     case 'FAILED':
       return { label: 'Failed', tone: 'sage' };
+    case 'EXPIRED':
+      return { label: 'Expired', tone: 'sage' };
     case 'REFUND_PENDING':
       return { label: 'Refund Pending', tone: 'gold' };
     case 'REFUNDED':

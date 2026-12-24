@@ -16,7 +16,7 @@ export function BarMetricChart({
   const maxVal = Math.max(1, ...data.map((d) => d.value));
 
   return (
-    <div className="rounded-2xl border border-sage-green bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-border-grey bg-white p-5 shadow-xs">
       <div className="mb-4 flex items-center justify-between gap-2">
         <div>
           <h3 className="text-base font-bold text-forest-green">{title}</h3>
@@ -45,7 +45,7 @@ export function BarMetricChart({
                 <div className="flex h-36 w-full max-w-[34px] items-end rounded-lg bg-light-bg p-1">
                   <div
                     style={{ height: `${pct}%` }}
-                    className="w-full rounded-md bg-gradient-to-t from-forest-green to-primary-green transition-all group-hover:from-primary-green group-hover:to-accent-gold"
+                    className="w-full rounded-md bg-forest-green transition-all group-hover:bg-accent-gold"
                     title={`${bar.label}: ${valueFormatter(bar.value)}${bar.secondary ? ` (${bar.secondary})` : ''}`}
                   />
                 </div>
@@ -79,7 +79,7 @@ export function HorizontalRankChart({
   const maxVal = Math.max(1, ...items.map((i) => i.value));
 
   return (
-    <div className="rounded-2xl border border-sage-green bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-border-grey bg-white p-5 shadow-xs">
       <div className="mb-4">
         <h3 className="text-base font-bold text-forest-green">{title}</h3>
         {subtitle ? (

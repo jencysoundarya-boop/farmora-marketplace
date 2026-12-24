@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { paiseToRupeesString, rupeesToPaise } from '@farmora/shared';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpsertCartItemDto } from './dto/cart.dto.js';
@@ -17,6 +18,10 @@ export class CartService {
       include: {
         produceItem: {
           include: {
+            quantityOptions: {
+              where: { isEnabled: true },
+              orderBy: { sortOrder: 'asc' },
+            },
             farmer: {
               select: {
                 id: true,
@@ -33,30 +38,48 @@ export class CartService {
       orderBy: { createdAt: 'asc' },
     });
 
-    let subtotal = new Prisma.Decimal(0);
+    let productSubtotalPaise = 0;
+    let productDiscountPaise = 0;
+
     for (const item of items) {
-      const discountPct = new Prisma.Decimal(item.produceItem.discountPercent ?? 0);
-      const effectivePrice = new Prisma.Decimal(item.produceItem.priceInr)
-        .mul(new Prisma.Decimal(100).sub(discountPct))
-        .div(100)
-        .toDecimalPlaces(2);
-      const lineTotal = effectivePrice
-        .mul(item.quantity)
-        .toDecimalPlaces(2);
-      subtotal = subtotal.add(lineTotal).toDecimalPlaces(2);
+      const qty = Number(item.quantity);
+      const baseUnitPaise = rupeesToPaise(item.produceItem.priceInr);
+      const pct = Math.max(
+        0,
+        Math.min(100, Number(item.produceItem.discountPercent ?? 0)),
+      );
+      const matchedOpt = item.produceItem.quantityOptions.find(
+        (o) =>
+          Math.abs(Number(o.quantityInBaseUnits) - qty) < 0.001 &&
+          o.customPriceInr !== null &&
+          Number(o.customPriceInr) > 0,
+      );
+      const lineMrpPaise = matchedOpt
+        ? rupeesToPaise(matchedOpt.customPriceInr)
+        : Math.round(baseUnitPaise * qty);
+      const lineEffectivePaise = Math.round(
+        (lineMrpPaise * (100 - pct)) / 100,
+      );
+      productSubtotalPaise += lineMrpPaise;
+      productDiscountPaise += Math.max(0, lineMrpPaise - lineEffectivePaise);
     }
 
-    const deliveryFee =
-      items.length > 0 ? new Prisma.Decimal('35.00') : new Prisma.Decimal('0.00');
-    const total = subtotal.add(deliveryFee).toDecimalPlaces(2);
+    const subtotalPaise = Math.max(
+      0,
+      productSubtotalPaise - productDiscountPaise,
+    );
+    const deliveryFeePaise = items.length > 0 ? 3500 : 0;
+    const totalPaise = subtotalPaise + deliveryFeePaise;
 
     return {
       items,
       summary: {
         itemCount: items.length,
-        subtotalInr: subtotal.toFixed(2),
-        deliveryFeeInr: deliveryFee.toFixed(2),
-        totalInr: total.toFixed(2),
+        productSubtotalInr: paiseToRupeesString(productSubtotalPaise),
+        productDiscountInr: paiseToRupeesString(productDiscountPaise),
+        subtotalInr: paiseToRupeesString(subtotalPaise),
+        deliveryFeeInr: paiseToRupeesString(deliveryFeePaise),
+        totalInr: paiseToRupeesString(totalPaise),
       },
     };
   }
@@ -88,6 +111,12 @@ export class CartService {
       );
     }
 
+    if (produce.maxOrderQty && nextQty.gt(produce.maxOrderQty)) {
+      throw new BadRequestException(
+        `Maximum order quantity for ${produce.name} is ${produce.maxOrderQty.toString()} ${produce.unit}.`,
+      );
+    }
+
     if (nextQty.gt(produce.availableQty)) {
       throw new BadRequestException(
         `Only ${produce.availableQty.toString()} ${produce.unit} available for ${produce.name}.`,
@@ -101,11 +130,15 @@ export class CartService {
           produceItemId: dto.produceItemId,
         },
       },
-      update: { quantity: nextQty },
+      update: {
+        quantity: nextQty,
+        ...(dto.selectedLabel ? { selectedLabel: dto.selectedLabel.trim() } : {}),
+      },
       create: {
         customerId,
         produceItemId: dto.produceItemId,
         quantity: nextQty,
+        ...(dto.selectedLabel ? { selectedLabel: dto.selectedLabel.trim() } : {}),
       },
     });
 
@@ -142,6 +175,11 @@ export class CartService {
     if (produce.minOrderQty && nextQty.lt(produce.minOrderQty)) {
       throw new BadRequestException(
         `Minimum order quantity for ${produce.name} is ${produce.minOrderQty.toString()} ${produce.unit}.`,
+      );
+    }
+    if (produce.maxOrderQty && nextQty.gt(produce.maxOrderQty)) {
+      throw new BadRequestException(
+        `Maximum order quantity for ${produce.name} is ${produce.maxOrderQty.toString()} ${produce.unit}.`,
       );
     }
     if (nextQty.gt(produce.availableQty)) {

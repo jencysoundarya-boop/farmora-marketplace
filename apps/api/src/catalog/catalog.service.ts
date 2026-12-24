@@ -80,6 +80,10 @@ export class CatalogService {
           : {}),
       },
       include: {
+        quantityOptions: {
+          where: { isEnabled: true },
+          orderBy: { sortOrder: 'asc' },
+        },
         farmer: {
           select: {
             id: true,
@@ -122,6 +126,10 @@ export class CatalogService {
           : {}),
       },
       include: {
+        quantityOptions: {
+          where: { isEnabled: true },
+          orderBy: { sortOrder: 'asc' },
+        },
         farmer: {
           select: {
             id: true,
@@ -152,6 +160,9 @@ export class CatalogService {
     const item = await this.prisma.produceItem.findFirst({
       where: { id, isDeleted: false },
       include: {
+        quantityOptions: {
+          orderBy: { sortOrder: 'asc' },
+        },
         farmer: {
           select: {
             id: true,
@@ -217,13 +228,38 @@ export class CatalogService {
           availableQty: initialQty,
           lowStockThreshold: dto.lowStockThreshold ?? 5,
           minOrderQty: dto.minOrderQty ?? null,
+          maxOrderQty: dto.maxOrderQty ?? null,
           isOrganic: dto.isOrganic ?? false,
           isAvailable: dto.isAvailable ?? true,
           harvestedAt: dto.harvestedAt ? new Date(dto.harvestedAt) : null,
           imageUrl: images.primary,
           imageUrls: images.list,
+          ...(dto.quantityOptions && dto.quantityOptions.length > 0
+            ? {
+                quantityOptions: {
+                  createMany: {
+                    data: dto.quantityOptions.map((opt, idx) => ({
+                      label: opt.label.trim(),
+                      quantityInBaseUnits: new Prisma.Decimal(
+                        opt.quantityInBaseUnits,
+                      ).toDecimalPlaces(3),
+                      customPriceInr:
+                        opt.customPriceInr !== undefined &&
+                        opt.customPriceInr !== null
+                          ? new Prisma.Decimal(
+                              opt.customPriceInr,
+                            ).toDecimalPlaces(2)
+                          : null,
+                      isEnabled: opt.isEnabled ?? true,
+                      sortOrder: opt.sortOrder ?? idx + 1,
+                    })),
+                  },
+                },
+              }
+            : {}),
         },
         include: {
+          quantityOptions: { orderBy: { sortOrder: 'asc' } },
           farmer: {
             select: {
               id: true,
@@ -276,6 +312,81 @@ export class CatalogService {
           )
         : undefined;
 
+    if (dto.quantityOptions !== undefined) {
+      return this.prisma.$transaction(async (tx) => {
+        await tx.produceQuantityOption.deleteMany({
+          where: { produceItemId: id },
+        });
+        if (dto.quantityOptions!.length > 0) {
+          await tx.produceQuantityOption.createMany({
+            data: dto.quantityOptions!.map((opt, idx) => ({
+              produceItemId: id,
+              label: opt.label.trim(),
+              quantityInBaseUnits: new Prisma.Decimal(
+                opt.quantityInBaseUnits,
+              ).toDecimalPlaces(3),
+              customPriceInr:
+                opt.customPriceInr !== undefined && opt.customPriceInr !== null
+                  ? new Prisma.Decimal(opt.customPriceInr).toDecimalPlaces(2)
+                  : null,
+              isEnabled: opt.isEnabled ?? true,
+              sortOrder: opt.sortOrder ?? idx + 1,
+            })),
+          });
+        }
+        return tx.produceItem.update({
+          where: { id },
+          data: {
+            ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+            ...(dto.description !== undefined
+              ? { description: dto.description?.trim() || null }
+              : {}),
+            ...(dto.category !== undefined ? { category: dto.category } : {}),
+            ...(dto.subcategory !== undefined
+              ? { subcategory: dto.subcategory?.trim() || null }
+              : {}),
+            ...(dto.unit !== undefined ? { unit: dto.unit } : {}),
+            ...(dto.priceInr !== undefined ? { priceInr: dto.priceInr } : {}),
+            ...(dto.discountPercent !== undefined
+              ? { discountPercent: dto.discountPercent }
+              : {}),
+            ...(dto.lowStockThreshold !== undefined
+              ? { lowStockThreshold: dto.lowStockThreshold }
+              : {}),
+            ...(dto.minOrderQty !== undefined
+              ? { minOrderQty: dto.minOrderQty }
+              : {}),
+            ...(dto.maxOrderQty !== undefined
+              ? { maxOrderQty: dto.maxOrderQty }
+              : {}),
+            ...(dto.isOrganic !== undefined ? { isOrganic: dto.isOrganic } : {}),
+            ...(dto.isAvailable !== undefined
+              ? { isAvailable: dto.isAvailable }
+              : {}),
+            ...(dto.harvestedAt !== undefined
+              ? {
+                  harvestedAt: dto.harvestedAt ? new Date(dto.harvestedAt) : null,
+                }
+              : {}),
+            ...(images
+              ? { imageUrl: images.primary, imageUrls: images.list }
+              : {}),
+          },
+          include: {
+            quantityOptions: { orderBy: { sortOrder: 'asc' } },
+            farmer: {
+              select: {
+                id: true,
+                farmName: true,
+                locationName: true,
+                isVerified: true,
+              },
+            },
+          },
+        });
+      });
+    }
+
     return this.prisma.produceItem.update({
       where: { id },
       data: {
@@ -298,6 +409,9 @@ export class CatalogService {
         ...(dto.minOrderQty !== undefined
           ? { minOrderQty: dto.minOrderQty }
           : {}),
+        ...(dto.maxOrderQty !== undefined
+          ? { maxOrderQty: dto.maxOrderQty }
+          : {}),
         ...(dto.isOrganic !== undefined ? { isOrganic: dto.isOrganic } : {}),
         ...(dto.isAvailable !== undefined
           ? { isAvailable: dto.isAvailable }
@@ -312,6 +426,10 @@ export class CatalogService {
           : {}),
       },
       include: {
+        quantityOptions: {
+          where: { isEnabled: true },
+          orderBy: { sortOrder: 'asc' },
+        },
         farmer: {
           select: {
             id: true,

@@ -29,6 +29,7 @@ import {
 import { useProduceDetail } from '@/hooks/useMarketplaceQueries';
 import { ApiError } from '@/services/api-client';
 import { farmerService } from '@/services/farmer.service';
+import { getDefaultQuantityPresets } from '@farmora/shared';
 import { CATEGORY_VISUALS, FarmoraTheme } from '@/theme/farmora';
 import type { ProduceUnit } from '@/types/marketplace';
 import { formatDateShort } from '@/utils/format';
@@ -47,8 +48,10 @@ const UNITS: ProduceUnit[] = [
   'GRAM',
   'BUNCH',
   'LITER',
+  'ML',
   'DOZEN',
   'PIECE',
+  'PACK',
 ];
 
 export function FarmerProductFormScreen() {
@@ -73,6 +76,8 @@ export function FarmerProductFormScreen() {
   const [availableQty, setAvailableQty] = useState('');
   const [lowStockThreshold, setLowStockThreshold] = useState('5');
   const [minOrderQty, setMinOrderQty] = useState('');
+  const [maxOrderQty, setMaxOrderQty] = useState('');
+  const [enabledPresetQtys, setEnabledPresetQtys] = useState<number[]>([]);
   const [isOrganic, setIsOrganic] = useState(false);
   const [isAvailable, setIsAvailable] = useState(true);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
@@ -98,6 +103,14 @@ export function FarmerProductFormScreen() {
       setAvailableQty(String(item.availableQty));
       setLowStockThreshold(String(item.lowStockThreshold ?? 5));
       setMinOrderQty(item.minOrderQty ? String(item.minOrderQty) : '');
+      setMaxOrderQty(item.maxOrderQty ? String(item.maxOrderQty) : '');
+      if (item.quantityOptions && item.quantityOptions.length > 0) {
+        setEnabledPresetQtys(
+          item.quantityOptions
+            .filter((o) => o.isEnabled)
+            .map((o) => Number(o.quantityInBaseUnits)),
+        );
+      }
       setIsOrganic(item.isOrganic);
       setIsAvailable(item.isAvailable);
       const list =
@@ -197,6 +210,20 @@ export function FarmerProductFormScreen() {
       return;
     }
 
+    const parsedMaxOrder = maxOrderQty.trim() ? Number(maxOrderQty) : null;
+    const presetList = getDefaultQuantityPresets(unit);
+    const configuredOptions =
+      enabledPresetQtys.length > 0
+        ? presetList
+            .filter((p) => enabledPresetQtys.includes(p.quantityInBaseUnits))
+            .map((p, idx) => ({
+              label: p.label,
+              quantityInBaseUnits: p.quantityInBaseUnits,
+              isEnabled: true,
+              sortOrder: idx + 1,
+            }))
+        : undefined;
+
     try {
       if (isEdit && id) {
         await updateProduce.mutateAsync({
@@ -211,6 +238,8 @@ export function FarmerProductFormScreen() {
             discountPercent: parsedDiscount,
             lowStockThreshold: parsedThreshold,
             minOrderQty: parsedMinOrder,
+            maxOrderQty: parsedMaxOrder,
+            ...(configuredOptions ? { quantityOptions: configuredOptions } : {}),
             isOrganic,
             isAvailable,
             imageUrl: imageUrls[0] ?? null,
@@ -231,6 +260,8 @@ export function FarmerProductFormScreen() {
           availableQty: parsedStock,
           lowStockThreshold: parsedThreshold,
           minOrderQty: parsedMinOrder,
+          maxOrderQty: parsedMaxOrder,
+          ...(configuredOptions ? { quantityOptions: configuredOptions } : {}),
           isOrganic,
           isAvailable,
           imageUrl: imageUrls[0] ?? null,
@@ -534,6 +565,73 @@ export function FarmerProductFormScreen() {
                     placeholder="Optional"
                   />
                 </View>
+                <View style={{ flex: 1 }}>
+                  <FarmoraInput
+                    label="Max Order Qty"
+                    value={maxOrderQty}
+                    onChangeText={setMaxOrderQty}
+                    keyboardType="decimal-pad"
+                    placeholder="Optional"
+                  />
+                </View>
+              </View>
+
+              <View style={{ gap: 6 }}>
+                <Text
+                  style={{
+                    color: colors.darkText,
+                    fontSize: typography.fontSize.sm,
+                    fontWeight: typography.fontWeight.semibold,
+                  }}
+                >
+                  Customer Quantity Options ({unit})
+                </Text>
+                <Text style={{ color: '#757575', fontSize: 11.5 }}>
+                  Select which pack sizes buyers can choose (leave empty to allow all defaults).
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {getDefaultQuantityPresets(unit).map((preset) => {
+                    const active = enabledPresetQtys.includes(
+                      preset.quantityInBaseUnits,
+                    );
+                    return (
+                      <Pressable
+                        key={preset.label}
+                        onPress={() =>
+                          setEnabledPresetQtys((prev) =>
+                            active
+                              ? prev.filter((q) => q !== preset.quantityInBaseUnits)
+                              : [...prev, preset.quantityInBaseUnits],
+                          )
+                        }
+                        style={{
+                          paddingHorizontal: 12,
+                          paddingVertical: 7,
+                          borderRadius: 999,
+                          borderWidth: 1,
+                          borderColor: active
+                            ? colors.primaryGreen
+                            : colors.border,
+                          backgroundColor: active
+                            ? colors.softGreen
+                            : colors.white,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            color: active
+                              ? colors.primaryGreen
+                              : colors.darkText,
+                            fontSize: 12,
+                            fontWeight: '700',
+                          }}
+                        >
+                          {preset.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
               </View>
 
               <View style={styles.switchRow}>
@@ -663,11 +761,11 @@ export function FarmerProductFormScreen() {
                               : String(log.deltaQty)}{' '}
                             ({log.previousQty} → {log.newQty})
                           </Text>
-                          <Text style={{ color: '#5B6E61', fontSize: 11 }}>
+                          <Text style={{ color: '#757575', fontSize: 11 }}>
                             {log.reason}
                           </Text>
                         </View>
-                        <Text style={{ color: '#5B6E61', fontSize: 11 }}>
+                        <Text style={{ color: '#757575', fontSize: 11 }}>
                           {formatDateShort(log.createdAt)}
                         </Text>
                       </View>

@@ -31,8 +31,21 @@ enum ProduceUnit {
   GRAM
   BUNCH
   LITER
+  ML
   DOZEN
   PIECE
+  PACK
+}
+
+enum CouponDiscountType {
+  PERCENTAGE
+  FIXED
+  FREE_DELIVERY
+}
+
+enum CouponRedemptionStatus {
+  APPLIED
+  RESTORED
 }
 
 enum OrderStatus {
@@ -85,6 +98,7 @@ enum PaymentStatus {
   AUTHORIZED
   PAID
   FAILED
+  EXPIRED
   REFUND_PENDING
   REFUNDED
   CANCELLED
@@ -285,25 +299,44 @@ model ProduceItem {
   priceInr          Decimal           @db.Decimal(10, 2)
   discountPercent   Decimal           @default(0) @db.Decimal(5, 2)
   availableQty      Decimal           @db.Decimal(10, 2)
-  lowStockThreshold Decimal           @default(5) @db.Decimal(10, 2)
-  minOrderQty       Decimal?          @db.Decimal(10, 2)
-  isOrganic         Boolean           @default(false)
-  isAvailable       Boolean           @default(true)
-  isDeleted         Boolean           @default(false)
+  lowStockThreshold Decimal                 @default(5) @db.Decimal(10, 2)
+  minOrderQty       Decimal?                @db.Decimal(10, 2)
+  maxOrderQty       Decimal?                @db.Decimal(10, 2)
+  isOrganic         Boolean                 @default(false)
+  isAvailable       Boolean                 @default(true)
+  isDeleted         Boolean                 @default(false)
   deletedAt         DateTime?
   harvestedAt       DateTime?
   imageUrl          String?
-  imageUrls         String[]          @default([])
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
-  farmer            FarmerProfile     @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  imageUrls         String[]                @default([])
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  farmer            FarmerProfile           @relation(fields: [farmerId], references: [id], onDelete: Cascade)
   cartItems         CartItem[]
   orderItems        OrderItem[]
   stockLogs         ProduceStockLog[]
+  quantityOptions   ProduceQuantityOption[]
+  couponProducts    CouponProduct[]
 
   @@index([category, isAvailable])
   @@index([isAvailable, createdAt])
   @@index([farmerId, isDeleted])
+}
+
+model ProduceQuantityOption {
+  id                  String      @id @default(uuid())
+  produceItemId       String
+  label               String
+  quantityInBaseUnits Decimal     @db.Decimal(10, 3)
+  customPriceInr      Decimal?    @db.Decimal(10, 2)
+  isEnabled           Boolean     @default(true)
+  sortOrder           Int         @default(0)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+  produceItem         ProduceItem @relation(fields: [produceItemId], references: [id], onDelete: Cascade)
+
+  @@unique([produceItemId, quantityInBaseUnits])
+  @@index([produceItemId, isEnabled, sortOrder])
 }
 
 model ProduceStockLog {
@@ -328,6 +361,7 @@ model CartItem {
   customerId    String
   produceItemId String
   quantity      Decimal     @db.Decimal(10, 2)
+  selectedLabel String?
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
   customer      User        @relation(fields: [customerId], references: [id], onDelete: Cascade)
@@ -354,6 +388,12 @@ model Order {
   subtotalInr           Decimal              @db.Decimal(10, 2)
   deliveryFeeInr        Decimal              @db.Decimal(10, 2)
   discountInr           Decimal              @default(0) @db.Decimal(10, 2)
+  productDiscountInr    Decimal              @default(0) @db.Decimal(10, 2)
+  couponDiscountInr     Decimal              @default(0) @db.Decimal(10, 2)
+  freeDeliveryApplied   Boolean              @default(false)
+  couponId              String?
+  couponCode            String?
+  couponSnapshot        Json?
   totalInr              Decimal              @db.Decimal(10, 2)
   idempotencyKey        String?              @unique
   notes                 String?
@@ -366,6 +406,8 @@ model Order {
   updatedAt             DateTime             @updatedAt
   customer              User                 @relation("CustomerOrders", fields: [customerId], references: [id])
   address               Address?             @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  coupon                Coupon?              @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  couponRedemption      CouponRedemption?
   farmerOrders          FarmerOrder[]
   items                 OrderItem[]
   payments              Payment[]
@@ -376,6 +418,77 @@ model Order {
   @@index([customerId, status])
   @@index([status, createdAt])
   @@index([createdAt])
+  @@index([couponId])
+}
+
+model Coupon {
+  id                   String             @id @default(uuid())
+  code                 String             @unique
+  title                String
+  description          String?
+  terms                String?
+  discountType         CouponDiscountType
+  discountValue        Decimal            @db.Decimal(10, 2)
+  maxDiscountAmountInr Decimal?           @db.Decimal(10, 2)
+  minOrderAmountInr    Decimal            @default(0) @db.Decimal(10, 2)
+  startDate            DateTime           @default(now())
+  expiryDate           DateTime
+  usageLimit           Int?
+  perCustomerLimit     Int                @default(1)
+  usedCount            Int                @default(0)
+  firstOrderOnly       Boolean            @default(false)
+  isActive             Boolean            @default(true)
+  allowStacking        Boolean            @default(false)
+  campaignTag          String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  applicableProducts   CouponProduct[]
+  applicableCategories CouponCategory[]
+  redemptions          CouponRedemption[]
+  orders               Order[]
+
+  @@index([isActive, startDate, expiryDate])
+  @@index([code])
+}
+
+model CouponProduct {
+  id            String      @id @default(uuid())
+  couponId      String
+  produceItemId String
+  coupon        Coupon      @relation(fields: [couponId], references: [id], onDelete: Cascade)
+  produceItem   ProduceItem @relation(fields: [produceItemId], references: [id], onDelete: Cascade)
+
+  @@unique([couponId, produceItemId])
+  @@index([produceItemId])
+}
+
+model CouponCategory {
+  id       String          @id @default(uuid())
+  couponId String
+  category ProduceCategory
+  coupon   Coupon          @relation(fields: [couponId], references: [id], onDelete: Cascade)
+
+  @@unique([couponId, category])
+  @@index([category])
+}
+
+model CouponRedemption {
+  id                String                 @id @default(uuid())
+  couponId          String
+  orderId           String                 @unique
+  customerId        String
+  discountAmountInr Decimal                @db.Decimal(10, 2)
+  orderSubtotalInr  Decimal                @db.Decimal(10, 2)
+  status            CouponRedemptionStatus @default(APPLIED)
+  redeemedAt        DateTime               @default(now())
+  restoredAt        DateTime?
+  restoreReason     String?
+  coupon            Coupon                 @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  order             Order                  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([couponId, customerId, status])
+  @@index([couponId, status])
+  @@index([redeemedAt])
 }
 
 model FarmerOrder {
@@ -441,6 +554,11 @@ model Payment {
   gatewayOrderId       String?
   gatewayTransactionId String?                @unique
   gatewaySignature     String?
+  transactionRef       String?                @unique
+  upiUri               String?
+  expiresAt            DateTime?
+  verifiedAt           DateTime?
+  providerPayload      Json?
   refundAmountInr      Decimal?               @db.Decimal(10, 2)
   gatewayRefundId      String?                @unique
   failureReason        String?
@@ -454,6 +572,7 @@ model Payment {
 
   @@index([orderId, status])
   @@index([status, createdAt])
+  @@index([status, expiresAt])
   @@index([gatewayOrderId])
 }
 

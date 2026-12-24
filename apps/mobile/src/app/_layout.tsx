@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { FarmoraToastHost } from '@/components/ui/FarmoraToastHost';
 import { AppProviders } from '@/providers/AppProviders';
 import { FarmoraTheme } from '@/theme/farmora';
 
@@ -20,6 +21,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
+          animation: 'fade_from_bottom',
           contentStyle: { backgroundColor: FarmoraTheme.colors.lightBackground },
         }}
       >
@@ -30,6 +32,7 @@ export default function RootLayout() {
         <Stack.Screen name="(farmer)" />
         <Stack.Screen name="(delivery)" />
       </Stack>
+      <FarmoraToastHost />
     </AppProviders>
   );
 }

@@ -77,6 +77,11 @@ export type Address = Prisma.AddressModel
  */
 export type ProduceItem = Prisma.ProduceItemModel
 /**
+ * Model ProduceQuantityOption
+ * 
+ */
+export type ProduceQuantityOption = Prisma.ProduceQuantityOptionModel
+/**
  * Model ProduceStockLog
  * 
  */
@@ -91,6 +96,26 @@ export type CartItem = Prisma.CartItemModel
  * 
  */
 export type Order = Prisma.OrderModel
+/**
+ * Model Coupon
+ * 
+ */
+export type Coupon = Prisma.CouponModel
+/**
+ * Model CouponProduct
+ * 
+ */
+export type CouponProduct = Prisma.CouponProductModel
+/**
+ * Model CouponCategory
+ * 
+ */
+export type CouponCategory = Prisma.CouponCategoryModel
+/**
+ * Model CouponRedemption
+ * 
+ */
+export type CouponRedemption = Prisma.CouponRedemptionModel
 /**
  * Model FarmerOrder
  * 

@@ -53,6 +53,11 @@ export class CreateOrderDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(40)
+  couponCode?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(128)
   idempotencyKey?: string;
 }

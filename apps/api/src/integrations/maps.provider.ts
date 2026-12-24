@@ -7,12 +7,18 @@ export interface RouteWaypoint {
   longitude?: number | null;
 }
 
+export interface RouteCoordinate {
+  latitude: number;
+  longitude: number;
+}
+
 export interface RouteEstimate {
   provider: string;
   distanceKm: number | null;
   estimatedMinutes: number | null;
   directionsUrl: string | null;
   waypoints: RouteWaypoint[];
+  routePolyline: RouteCoordinate[];
 }
 
 function toRad(deg: number): number {
@@ -48,6 +54,41 @@ function encodePoint(wp: RouteWaypoint): string {
     return `${wp.latitude},${wp.longitude}`;
   }
   return encodeURIComponent(wp.address);
+}
+
+/** Standard Google Encoded Polyline Algorithm Format decoder (zero dependencies). */
+export function decodePolyline(encoded: string): RouteCoordinate[] {
+  const points: RouteCoordinate[] = [];
+  let index = 0;
+  let lat = 0;
+  let lng = 0;
+
+  while (index < encoded.length) {
+    let shift = 0;
+    let result = 0;
+    let b: number;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20 && index <= encoded.length);
+    const dlat = result & 1 ? ~(result >> 1) : result >> 1;
+    lat += dlat;
+
+    shift = 0;
+    result = 0;
+    do {
+      b = encoded.charCodeAt(index++) - 63;
+      result |= (b & 0x1f) << shift;
+      shift += 5;
+    } while (b >= 0x20 && index <= encoded.length);
+    const dlng = result & 1 ? ~(result >> 1) : result >> 1;
+    lng += dlng;
+
+    points.push({ latitude: lat / 1e5, longitude: lng / 1e5 });
+  }
+
+  return points;
 }
 
 @Injectable()
@@ -89,13 +130,15 @@ export class MapsProvider {
           const json = (await res.json()) as {
             status: string;
             routes?: Array<{
+              overview_polyline?: { points?: string };
               legs: Array<{
                 distance?: { value: number };
                 duration?: { value: number };
               }>;
             }>;
           };
-          const legs = json.routes?.[0]?.legs ?? [];
+          const primaryRoute = json.routes?.[0];
+          const legs = primaryRoute?.legs ?? [];
           if (json.status === 'OK' && legs.length > 0) {
             const totalMeters = legs.reduce(
               (sum, l) => sum + (l.distance?.value ?? 0),
@@ -105,12 +148,22 @@ export class MapsProvider {
               (sum, l) => sum + (l.duration?.value ?? 0),
               0,
             );
+            const encodedPoly = primaryRoute?.overview_polyline?.points;
+            const decoded = encodedPoly ? decodePolyline(encodedPoly) : [];
+            const fallbackPoly = waypoints
+              .filter(
+                (w): w is RouteWaypoint & RouteCoordinate =>
+                  typeof w.latitude === 'number' &&
+                  typeof w.longitude === 'number',
+              )
+              .map((w) => ({ latitude: w.latitude, longitude: w.longitude }));
             return {
               provider: 'google',
               distanceKm: Number((totalMeters / 1000).toFixed(2)),
               estimatedMinutes: Math.max(1, Math.round(totalSeconds / 60)),
               directionsUrl,
               waypoints,
+              routePolyline: decoded.length >= 2 ? decoded : fallbackPoly,
             };
           }
         }
@@ -119,10 +172,12 @@ export class MapsProvider {
       }
     }
 
-    const coordPoints = waypoints.filter(
-      (w): w is RouteWaypoint & { latitude: number; longitude: number } =>
-        typeof w.latitude === 'number' && typeof w.longitude === 'number',
-    );
+    const coordPoints = waypoints
+      .filter(
+        (w): w is RouteWaypoint & RouteCoordinate =>
+          typeof w.latitude === 'number' && typeof w.longitude === 'number',
+      )
+      .map((w) => ({ latitude: w.latitude, longitude: w.longitude }));
 
     if (coordPoints.length >= 2) {
       let totalKm = 0;
@@ -145,6 +200,7 @@ export class MapsProvider {
         estimatedMinutes,
         directionsUrl,
         waypoints,
+        routePolyline: coordPoints,
       };
     }
 
@@ -154,6 +210,7 @@ export class MapsProvider {
       estimatedMinutes: Math.max(15, stops.length * 15),
       directionsUrl,
       waypoints,
+      routePolyline: coordPoints,
     };
   }
 }

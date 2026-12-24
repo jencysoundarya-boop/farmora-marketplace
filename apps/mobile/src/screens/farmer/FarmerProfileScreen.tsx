@@ -226,7 +226,7 @@ export function FarmerProfileScreen() {
                   tone={profile.isVerified ? 'forest' : 'gold'}
                 />
               </View>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 {profile.user.email} · {profile._count.produceItems} products ·{' '}
                 {profile._count.farmerOrders} farm orders
               </Text>

@@ -144,7 +144,7 @@ export function FarmerAnalyticsScreen() {
         ) : (
           <>
             <FarmoraCard variant="cream" style={{ gap: spacing.sm }}>
-              <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+              <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                 Sales ({data.periodDays}-Day Window)
               </Text>
               <Text
@@ -206,7 +206,7 @@ export function FarmerAnalyticsScreen() {
               </View>
 
               {activeBuckets.length === 0 ? (
-                <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.sm }}>
+                <Text style={{ color: '#757575', fontSize: typography.fontSize.sm }}>
                   No confirmed/active sales recorded during this window yet.
                 </Text>
               ) : (
@@ -274,7 +274,7 @@ export function FarmerAnalyticsScreen() {
                 Product Performance
               </Text>
               {data.productPerformance.length === 0 ? (
-                <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.sm }}>
+                <Text style={{ color: '#757575', fontSize: typography.fontSize.sm }}>
                   No product sales data recorded in this period yet.
                 </Text>
               ) : (
@@ -289,7 +289,7 @@ export function FarmerAnalyticsScreen() {
                       >
                         {prod.name}
                       </Text>
-                      <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.xs }}>
+                      <Text style={{ color: '#757575', fontSize: typography.fontSize.xs }}>
                         {prod.unitsSold} {formatUnit(prod.unit)} sold ·{' '}
                         {prod.orderCount} orders
                       </Text>
@@ -369,7 +369,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
   const { colors, typography } = FarmoraTheme;
   return (
     <View style={styles.rowBetween}>
-      <Text style={{ color: '#5B6E61', fontSize: typography.fontSize.sm }}>
+      <Text style={{ color: '#757575', fontSize: typography.fontSize.sm }}>
         {label}
       </Text>
       <Text
