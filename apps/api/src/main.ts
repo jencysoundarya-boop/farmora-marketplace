@@ -150,7 +150,7 @@ async function bootstrap() {
 
   app.enableShutdownHooks();
 
-  const port = Number(process.env.API_PORT ?? process.env.PORT ?? 4000);
+  const port = Number(process.env.PORT ?? process.env.API_PORT ?? 4000);
   const host = process.env.API_HOST ?? '0.0.0.0';
   await app.listen(port, host);
   logger.log(`FARMORA API listening on ${host}:${port}`);

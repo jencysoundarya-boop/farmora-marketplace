@@ -13,6 +13,7 @@
     "dev:admin": "npm --prefix apps/admin run dev",
     "dev:mobile": "npm --prefix apps/mobile run start",
     "build:api": "npm --prefix apps/api run build",
+    "start:api": "npm --prefix apps/api run start:prod",
     "build:admin": "npm --prefix apps/admin run build",
     "test:api": "npm --prefix apps/api run test"
   }
