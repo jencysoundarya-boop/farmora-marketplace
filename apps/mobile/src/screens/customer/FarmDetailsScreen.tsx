@@ -1,5 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ProduceCard } from '@/components/marketplace/ProduceCard';
@@ -11,17 +13,20 @@ import {
   useCartMutations,
   useFarmerDetail,
 } from '@/hooks/useMarketplaceQueries';
-import { ApiError } from '@/services/api-client';
+import { ApiError, resolveMediaUrl } from '@/services/api-client';
 import { FarmoraTheme } from '@/theme/farmora';
+import { getFarmFallbackCover } from '@/utils/brand-assets';
 
 export function FarmDetailsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const farmerQuery = useFarmerDetail(id ?? '');
   const { addToCart } = useCartMutations();
-  const { colors, spacing, typography } = FarmoraTheme;
+  const [coverFailed, setCoverFailed] = useState(false);
+  const { colors, radii, spacing, typography } = FarmoraTheme;
 
   const farmer = farmerQuery.data;
+  const coverUri = resolveMediaUrl(farmer?.coverImageUrl);
 
   const handleAdd = async (produceItemId: string, name: string) => {
     try {
@@ -64,6 +69,24 @@ export function FarmDetailsScreen() {
           />
         ) : (
           <>
+            <View
+              style={[
+                styles.heroBannerWrap,
+                { borderRadius: radii.lg, borderColor: colors.sageGreen },
+              ]}
+            >
+              <Image
+                source={
+                  coverUri && !coverFailed
+                    ? { uri: coverUri }
+                    : getFarmFallbackCover(farmer.id || farmer.farmName)
+                }
+                style={styles.heroBannerImg}
+                contentFit="cover"
+                onError={() => setCoverFailed(true)}
+              />
+            </View>
+
             <FarmoraCard variant="cream" style={{ gap: spacing.sm }}>
               <View style={styles.headerRow}>
                 <View style={[styles.avatar, { backgroundColor: colors.sageGreen }]}>
@@ -149,6 +172,16 @@ export function FarmDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
+  heroBannerWrap: {
+    width: '100%',
+    aspectRatio: 12 / 5,
+    overflow: 'hidden',
+    borderWidth: 1,
+  },
+  heroBannerImg: {
+    width: '100%',
+    height: '100%',
+  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',

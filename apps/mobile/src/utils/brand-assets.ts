@@ -28,6 +28,22 @@ export const FARMORA_PROMO_BANNERS = [
   },
 ] as const;
 
+export const FARMORA_FARM_COVERS: readonly ImageSource[] = [
+  require('../../assets/images/brand/farm-cover-1.jpg') as ImageSource,
+  require('../../assets/images/brand/farm-cover-2.jpg') as ImageSource,
+  require('../../assets/images/brand/farm-cover-3.jpg') as ImageSource,
+];
+
+export function getFarmFallbackCover(seed?: string | null): ImageSource {
+  const input = seed?.trim() ?? '';
+  if (!input) return FARMORA_FARM_COVERS[0];
+  let hash = 0;
+  for (let i = 0; i < input.length; i += 1) {
+    hash = (hash * 31 + input.charCodeAt(i)) >>> 0;
+  }
+  return FARMORA_FARM_COVERS[hash % FARMORA_FARM_COVERS.length];
+}
+
 export const FARMORA_BADGE_IMAGES = {
   vegetables: require('../../assets/images/brand/badge-vegetables.png') as ImageSource,
   pulses: require('../../assets/images/brand/badge-pulses.png') as ImageSource,

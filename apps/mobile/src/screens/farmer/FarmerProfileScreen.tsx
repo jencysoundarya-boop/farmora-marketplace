@@ -28,6 +28,7 @@ import { authService } from '@/services/auth.service';
 import { farmerService } from '@/services/farmer.service';
 import { useAuthStore } from '@/store/useAuthStore';
 import { FarmoraTheme } from '@/theme/farmora';
+import { getFarmFallbackCover } from '@/utils/brand-assets';
 
 export function FarmerProfileScreen() {
   const router = useRouter();
@@ -243,16 +244,18 @@ export function FarmerProfileScreen() {
                 Farm Cover &amp; Gallery Images
               </Text>
 
-              {coverImageUrl ? (
-                <Image
-                  source={{ uri: coverImageUrl }}
-                  style={[
-                    styles.coverImg,
-                    { borderRadius: radii.md, borderColor: colors.sageGreen },
-                  ]}
-                  contentFit="cover"
-                />
-              ) : null}
+              <Image
+                source={
+                  coverImageUrl
+                    ? { uri: coverImageUrl }
+                    : getFarmFallbackCover(profile.id || profile.farmName)
+                }
+                style={[
+                  styles.coverImg,
+                  { borderRadius: radii.md, borderColor: colors.sageGreen },
+                ]}
+                contentFit="cover"
+              />
 
               <View style={{ flexDirection: 'row', gap: spacing.sm }}>
                 <View style={{ flex: 1 }}>

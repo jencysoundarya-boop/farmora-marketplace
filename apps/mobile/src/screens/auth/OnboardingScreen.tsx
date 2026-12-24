@@ -9,12 +9,13 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { FarmoraTheme } from '@/theme/farmora';
 import {
   FARMORA_BADGE_IMAGES,
+  FARMORA_FARM_COVERS,
   FARMORA_PROMO_BANNERS,
 } from '@/utils/brand-assets';
 
 const SLIDES = [
   {
-    image: FARMORA_PROMO_BANNERS[0].image,
+    image: FARMORA_FARM_COVERS[0],
     contentFit: 'cover' as const,
     title: 'Direct From Local Farms',
     description:

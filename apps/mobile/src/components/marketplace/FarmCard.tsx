@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { resolveMediaUrl } from '@/services/api-client';
 import { FarmoraTheme } from '@/theme/farmora';
 import type { FarmerSummary } from '@/types/marketplace';
-import { FARMORA_PROMO_BANNERS } from '@/utils/brand-assets';
+import { getFarmFallbackCover } from '@/utils/brand-assets';
 import { FarmoraBadge } from '../ui/FarmoraBadge';
 
 interface FarmCardProps {
@@ -44,7 +44,7 @@ export function FarmCard({ farmer, onPress }: FarmCardProps) {
             source={
               coverUri && !coverFailed
                 ? { uri: coverUri }
-                : FARMORA_PROMO_BANNERS[2].image
+                : getFarmFallbackCover(farmer.id || farmer.farmName)
             }
             style={{ width: '100%', height: '100%' }}
             contentFit="cover"
